@@ -150,15 +150,27 @@ class EquationGeneratorVisitor implements ObjVisitor<Type> {
 
 // to be completed
     public Type visit(Not e){
-        return new TBool();
+        Type t = e.e.accept(this);
+        Type b = new TBool();
+        equations.add(new Equation(t, b));
+        return b;
     }
 
     public Type visit(Neg e){
-        return new TInt();
+        Type t = e.e.accept(this);
+        Type i = new TInt();
+        equations.add(new Equation(t, i));
+        return i;
     }
 
     public Type visit(Sub e){
-        return new TInt();
+        Type t1 = e.e1.accept(this);
+        Type t2 = e.e2.accept(this);
+
+        Type resType = new TInt();
+        equations.add(new Equation(t1, new TInt()));
+        equations.add(new Equation(t2, new TInt()));
+        return resType;
     }
 
     public Type visit(FNeg e){
@@ -182,11 +194,23 @@ class EquationGeneratorVisitor implements ObjVisitor<Type> {
     }
 
     public Type visit(Eq e){
-        return new TUnit();
+        Type t1 = e.e1.accept(this);
+        Type t2 = e.e2.accept(this);
+        Type resType = new TBool();
+
+        equations.add(new Equation(t1, new TInt));
+        equations.add(new Equation(t2, new TInt));
+        return resType;
     }
 
     public Type visit(LE e){
-        return new TUnit();
+        Type t1 = e.e1.accept(this);
+        Type t2 = e.e2.accept(this);
+        Type resType = new TBool();
+
+        equations.add(new Equation(t1, new TInt));
+        equations.add(new Equation(t2, new TInt));
+        return resType;
     }
 
 
