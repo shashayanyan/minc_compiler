@@ -1,14 +1,11 @@
 
 import java.util.HashMap;
 
+
 class Asml_parser_backend{
 
-	private int lignNum;  
-	
-	private HashMap<String, String> instructions = new HashMap<String, String>();
 
-	
-    /**
+ /**
 	 * 
 	 * @param program_text : the whole asml code to be translated to ARM
 	 * @return ARM code
@@ -19,7 +16,7 @@ class Asml_parser_backend{
 		String left_to_translate=program_text;
 		String output="";
 
-		lignNum=0;
+
 		int i;
 		while(left_to_translate.length()>0) {
 			i=next_line_idx(0,left_to_translate); // at the moment we suppose we can translate line by line
@@ -37,6 +34,7 @@ class Asml_parser_backend{
 	 * @return the index after the next token
 	 */
 	private int next_token_idx(int currentIdx, String s) {
+		//can be modified to go throught an ASMLnode tree instead of a String
 		while(currentIdx<s.length()&&s.charAt(currentIdx)==' '){currentIdx++;}
 		return currentIdx;
 	}
@@ -77,21 +75,48 @@ class Asml_parser_backend{
 
 			i=next_token_idx(i, rest);
 			
-			switch (rest.substring(j,i)){ //TODO
-                case "let" : 
-					int vStart = i;
-					i=next_token_idx(i,rest);
-					String vName= vName(rest.substring(vStart,i));
-					i=next_token_idx(i,rest);
-					String aExpr="";
-					if(rest.charAt(i)=='='){
-						aExpr= aExpr(rest.substring(i));
-					}
-				ret+="mov "+vName+", "+aExpr; //TODO
-				break;
-				case "in" :
-				 	ret+="";
-					break;
+			//Switch to identify the kind of line it is
+			switch (rest.substring(j,i)){ 
+                case "let" -> {
+                    int vStart = i;
+					//reading the variable name after the let
+                    i=next_token_idx(i,rest);
+                    String vName= vName(rest.substring(vStart,i));
+                    i=next_token_idx(i,rest);
+                    String operand1;
+                    if(rest.charAt(i)=='='){
+                        // read the first token after the '=' supossed to be an operand
+                        operand1= readOperand(rest.substring(i));
+                        //jump over Operand1
+                        i=next_token_idx(i+1,rest);
+                        //read the operator
+                        int k=i;
+                        i=next_token_idx(i,rest);
+                        String operator = rest.substring(k,i);
+                        //read the operand right after the operator
+                        String operand2=readOperand(rest.substring(i));
+                        i=next_token_idx(i,rest);
+						//making sure the first operand is a register
+						if (operand1.charAt(0)!='['){
+							if (operand2.charAt(0)!='['){
+								String temp=operand1;
+								operand1=operand2;
+								operand2=temp;
+							}else{
+								i=next_line_idx(i, rest);
+								throw new IllegalArgumentException("neither operand are variables :\n"+rest.substring(j,i)); //need to check if the above case is the only possible one
+							}
+						}
+                        //Writning the assembly line
+                        ret+=ASMLnode.get(operator)+operand1+", "+operand2+" ,"+vName; //TODO
+                        
+                        
+						}else{
+							i=next_line_idx(i, rest);
+							throw new IllegalArgumentException("not an equal after a let :\n"+rest.substring(j,i)); //need to check if the above case is the only possible one
+						}
+                    }
+				case "in" -> ret+="";
             }
 			rest=rest.substring(i);
         }

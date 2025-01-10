@@ -25,10 +25,18 @@ class ASMLnode{
         this.rightChild=null;
         this.leftChild=null;
 
+        // https://docs.oracle.com/cd/E19695-01/802-1947/802-1947.pdf
 
-        imediateTranslation.put("+","add");
-        imediateTranslation.put("-","sub");
-        imediateTranslation.put("*","mult");
+        imediateTranslation.put("+","ADD");
+        imediateTranslation.put("-","SUB");
+        imediateTranslation.put("*","SMUL");
+        imediateTranslation.put("/","SDIV");
+    }
+
+    public static String get(String token)throws IllegalArgumentException {
+        String ret = imediateTranslation.get(token);
+        if (ret==null) throw new IllegalArgumentException();
+        return imediateTranslation.get(token);
     }
     
 
