@@ -21,6 +21,10 @@ public class Main {
       height = expression.accept(v);
       System.out.println("using HeightVisitor: " + height);
 
+      System.out.println("after k-normalisation:");
+      
+      expression.accept(new KNormalizeVisitor());
+
     } catch (Exception e) {
       e.printStackTrace();
     }
