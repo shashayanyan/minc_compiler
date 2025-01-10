@@ -1,4 +1,5 @@
-import java.util.*;
+import java.util.Iterator;
+import java.util.List;
 
 class PrintVisitor implements Visitor {
     public void visit(Unit e) {
@@ -118,10 +119,10 @@ class PrintVisitor implements Visitor {
         System.out.print(" in ");
         e.e2.accept(this);
         System.out.print(")");
-    }
+    } // 
 
     public void visit(Var e){
-        System.out.print("V{"+e.id);
+        System.out.print(e.id);
     }
 
 
