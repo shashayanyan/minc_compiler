@@ -2,35 +2,13 @@ import java.util.*;
 class Unifier{
     private final HashMap<TVar, Type> substitutions = new HashMap<>();
 
-
-    HashMap<TVar, Type> unify(List<Equation> equations){
-        for (Equation eq : equations){
-            unifyTypes(eq.left, eq.right);
+    public void printResults(Map<TVar, Type> solution){
+        System.out.println("-------Resolution-------");
+        System.out.print("{");
+        for (Map.Entry<TVar, Type> entry : solution.entrySet()){
+            System.out.print("(" + entry.getKey() + " : " + entry.getValue() + "), ");
         }
-        return substitutions;
-    }
-
-
-    private void unifyTypes(Type t1, Type t2){
-        if (t1 instanceof TVar){
-            applySubstitution((TVar) t1, t2);
-        } else if (t2 instanceof TVar) {
-            applySubstitution((TVar) t2, t1);
-        } /*else if (t1 instanceof TFun && t2 instanceof TFun) {
-            unifyTypes(((TFun) t1).from, ((TFun) t2).from);
-            unifyTypes(((TFun) t1).to, ((TFun) t2).to);
-        } */ else if (!t1.getClass().equals(t2.getClass())){
-            throw new RuntimeException("Type missmatch: " + t1 + " vs " + t2);
-        }
-    }
-
-
-    private void applySubstitution(TVar tvar, Type replacement){
-        if (substitutions.containsKey(tvar)) {
-            unifyTypes(substitutions.get(tvar), replacement);
-        } else {
-            substitutions.put(tvar, replacement);
-        }
+        System.out.println("}");
     }
 
     HashMap<TVar, Type> resolution(List<Equation> eqs){

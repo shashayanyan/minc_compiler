@@ -20,4 +20,13 @@ class Env {
         return map;
     }
 
+    public void printEnv(){
+        System.out.println("-------Environment-------");
+        System.out.print("{");
+        for (Map.Entry<String, Type> entry : this.getMap().entrySet() ){
+            System.out.print("(" + entry.getKey() + " : " + entry.getValue() + "), ");
+        }
+        System.out.println("}");
+    }
+
 }

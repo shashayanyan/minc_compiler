@@ -7,6 +7,15 @@ class EquationGeneratorVisitor implements ObjVisitor<Type> {
         return equations;
     }
 
+    public void printEquations(){
+        System.out.println("------Equations-------");
+        System.out.print("{");
+        for (Equation eq : equations){
+            System.out.print(eq + ", ");
+        }
+        System.out.println("}");
+    }
+
     public Env getEnv(){
         return env;
     }
@@ -48,7 +57,8 @@ class EquationGeneratorVisitor implements ObjVisitor<Type> {
         return e.e2.accept(this);
     }
 
-    public Type visit(LetRec e){
+    public Type visit(LetRec e){ 
+        /* -------------------------- versio 1.1 --------------------------
         // deal with fd first
         //  ?env.add(e.fd.id.id, new TVar(e.fd.id.id));
         // argument types list
@@ -76,10 +86,40 @@ class EquationGeneratorVisitor implements ObjVisitor<Type> {
         // we got to check the expression that follows
         
         return e.e.accept(this); // type check the next parts now
+        */
+        
+        // -------------------------- version 1.2 --------------------------
+        // like before we start with fd, generate a TFun, put it in env
+        TFun fd_type = new TFun();
+        env.add(e.fd.id.id, fd_type);
+
+        // not sure if fd.type needs updating for now
+
+        // move on to agrs list if empty, let it be
+        // if not, then type gen for ids, add to env, add to TFun.from
+        if (!e.fd.args.isEmpty()){
+            for (Id id : e.fd.args){
+                Type tid = env.get(id.id);
+                if (tid == null){
+                    Type t = Type.gen();
+                    env.add(id.id, t);
+                    fd_type.addArg(t);
+                }
+            }
+        }
+
+        // now return type is the type of the body, i.e. e.fd.e
+        fd_type.setReturnType(e.fd.e.accept(this));
+
+        // finally we proceed with the rest of the program, e.e
+        return e.e.accept(this);
+
+
 
     }
 
-    public Type visit(App e){
+    public Type visit(App e){ 
+        /* -------------------------- version 1.1 --------------------------
         // we first check if the function id is valid
         // first part is just a variable name, should be in the 
         // env and then second part is just the arguments
@@ -87,9 +127,9 @@ class EquationGeneratorVisitor implements ObjVisitor<Type> {
         // var part:
         //Var func_name = (Var) (e.e);
         Type t = e.e.accept(this);
-/*        if (t == null){
+        if (t == null){
             throw new RuntimeException("Unbound function name: " + func_name.id.id);
-        }*/
+        }
 
         // if we get to this point, function name is valid
         // check arguments with the call
@@ -113,16 +153,38 @@ class EquationGeneratorVisitor implements ObjVisitor<Type> {
             Type temp_type = e.es.get(i).accept(this);
 
             equations.add(new Equation(temp_type, args.get(i)));
-
-            /*if (!temp_type.getClass().equals(args.get(i).getClass())){
-                //throw new RuntimeException("Argument type missmatch for function call : - " );
-                // problem is here I guess, we shouldn't be really typechecking
-                // just make equations ...
-            }*/
         }
 
-        // we got here? yay :D
-        return return_type;
+        // we got here? great!
+        return return_type; */
+
+        // -------------------------- version 1.2 --------------------------
+        // we first check the type for the first part, e.e
+        // it should be of a valid function type, obviously!
+        Type t1 = e.e.accept(this);
+        if (!(t1 instanceof TFun)){
+            throw new RuntimeException("Wrong function call! "+e.e + " not a valid function call");            
+        }
+        // it's a valid function call 
+        // so let's check the second part against the arguments, e.es
+        TFun t2 = (TFun) t1;
+        List<Type> t2_args = t2.from;
+        Type resType = t2.to;
+        // check number of passed and required args
+        int t2_args_size = t2_args.size();
+        int app_args_size = e.es.size();
+        if (t2_args_size > app_args_size){
+            throw new RuntimeException((t2_args_size - app_args_size) + " arguments missing in the function call for: - ");
+        } else if (app_args_size > t2_args_size){
+            throw new RuntimeException((app_args_size - t2_args_size) + " arguments extra in the function call for: -");
+        }
+        // if equal, add each pair to equations
+        for (int i = 0; i < t2_args_size; i++){
+            Type app_arg_type = e.es.get(i).accept(this);
+            equations.add(new Equation(app_arg_type, t2_args.get(i)));
+        }
+
+        return resType;
 
     }
 
@@ -198,8 +260,8 @@ class EquationGeneratorVisitor implements ObjVisitor<Type> {
         Type t2 = e.e2.accept(this);
         Type resType = new TBool();
 
-        equations.add(new Equation(t1, new TInt));
-        equations.add(new Equation(t2, new TInt));
+        equations.add(new Equation(t1, new TInt()));
+        equations.add(new Equation(t2, new TInt()));
         return resType;
     }
 
@@ -208,8 +270,8 @@ class EquationGeneratorVisitor implements ObjVisitor<Type> {
         Type t2 = e.e2.accept(this);
         Type resType = new TBool();
 
-        equations.add(new Equation(t1, new TInt));
-        equations.add(new Equation(t2, new TInt));
+        equations.add(new Equation(t1, new TInt()));
+        equations.add(new Equation(t2, new TInt()));
         return resType;
     }
 

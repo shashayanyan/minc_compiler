@@ -39,9 +39,25 @@ class TFun extends Type {
         this.to = t;
     }
 
+    TFun(){
+        List<Type> new_list = new ArrayList<>();
+        Type t1 = Type.gen();
+        this.from = new_list;
+        this.to = t1;
+    }
+
+    public void addArg(Type t){
+        this.from.add(t);
+    }
+
+    public void setReturnType(Type t){
+        this.to = t;
+    }
+
 
     @Override
-    public String toString(){
+    public String toString(){ // change this for a better representation
+        // and probably    empty from list should be shown as Unit
         return "(" + this.from + ") -> " + this.to;
     }
 }
