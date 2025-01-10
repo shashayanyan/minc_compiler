@@ -76,7 +76,7 @@ class Asml_parser_backend{
 			i=next_token_idx(i, rest);
 			
 			//Switch to identify the kind of line it is
-			switch (rest.substring(j,i)){ 
+			switch (rest.substring(j,i)){ //  /!\ missing the reading of the initial declarations
                 case "let" -> {
                     int vStart = i;
 					//reading the variable name after the let
@@ -108,7 +108,7 @@ class Asml_parser_backend{
 							}
 						}
                         //Writning the assembly line
-                        ret+=ASMLnode.get(operator)+operand1+", "+operand2+" ,"+vName; //TODO
+                        ret+=ASMLtoken.get(operator)+operand1+", "+operand2+" ,"+vName; //TODO
                         
                         
 						}else{

@@ -1,9 +1,12 @@
 import java.util.HashMap;
 
 
-class ASMLnode{
+class ASMLtoken{
     //node object to represent the minCaml code in ASML in the shape of a tree
 
+    /**
+     * \/ need to be changed to be actual subtypes of the class
+     */
     public String type; // operator, value, identifier, branch, ...
     public String content; //"name" of the node, token text
     public ASMLnode prevToken; //previous token in the code
@@ -19,7 +22,7 @@ class ASMLnode{
      * prevToken, nextToken, rightChild, leftChild, and parent are to be set as soon as they are known
      * if there is no precToken, nextToken rightChild, leftChild, or parent, it is to be set to NULL
      */
-    public ASMLnode(String type, String content){
+    public ASMLtoken(String type, String content){
         this.type=type;
         this.content=content;
         this.rightChild=null;
