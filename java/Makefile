@@ -5,7 +5,7 @@ all: ${SRC}
 	javac -cp java-cup-11b-runtime.jar:. *.java
 
 Lexer.java: Lexer.flex
-	jflex/bin/jflex Lexer.flex 
+	jflex Lexer.flex 
 
 Parser.java: Parser.cup
 	java -jar java-cup-11b.jar -nonterms -expect 150 -interface -parser Parser Parser.cup

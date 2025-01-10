@@ -21,6 +21,25 @@ public class Main {
       height = expression.accept(v);
       System.out.println("using HeightVisitor: " + height);
 
+    // testing with GenEq
+      System.out.println("Typing");
+      EquationGeneratorVisitor EGV = new EquationGeneratorVisitor();
+      Type prog_type = expression.accept(EGV);
+
+      List<Equation> eqs = EGV.getEquations();
+      // print eqs
+      EGV.printEquations();
+      // print env
+      Env env = EGV.getEnv();
+      env.printEnv();
+      // resolution
+      Unifier unif = new Unifier();
+      Map<TVar, Type> solution = unif.resolution(eqs);
+      System.out.println("Unification successful! Program well-typed");
+      System.out.println("Program type is =====> " + prog_type);
+      // print resolution results
+      unif.printResults(solution);
+
     } catch (Exception e) {
       e.printStackTrace();
     }
