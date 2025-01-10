@@ -1,6 +1,6 @@
 import java.util.*;
 
-// This is a "imperative-style" way of computing the alpha_convertion of an AST.
+// This is a "imperative-style" way of computing the alpha_convertion of an AST. (close to AST.java)
 // Needed to be add in Main.java
 //
 // Pros :
