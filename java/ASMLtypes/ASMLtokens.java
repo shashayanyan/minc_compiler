@@ -62,7 +62,7 @@ class NIL extends ASMLtoken{
     }
     @Override
     public String translate() {
-        return "NULL";
+        return null;
     }
 }
 

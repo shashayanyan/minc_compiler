@@ -3,7 +3,7 @@ class topLevel extends ASMLrule{
 
     public topLevel(fundefs initialdefs) {
         this.parent = null;
-        this.childrens = new ASML[1];
+        this.childrens = new fundefs[1];
         childrens[0]=initialdefs;
     }
 
@@ -17,7 +17,7 @@ class topLevel extends ASMLrule{
 
 class fundefs extends ASMLrule{
   
-    public fundefs(fundefs parent, LET a, LABEL b, formal_args c, EQUAL d, asmt e, fundefs f) {
+    public fundefs(ASMLrule parent, LET a, LABEL b, formal_args c, EQUAL d, asmt e, fundefs f) {
         this.parent = parent;
         this.childrens = new ASML[6];
         childrens[0]=a;
@@ -28,7 +28,7 @@ class fundefs extends ASMLrule{
         childrens[5]=f;
     }
 
-    public fundefs(fundefs parent, LET a, LABEL b, EQUAL c, FLOAT d, fundefs e) {
+    public fundefs(ASMLrule parent, LET a, LABEL b, EQUAL c, FLOAT d, fundefs e) {
         this.parent = parent;
         this.childrens = new ASML[5];
         childrens[0]=a;
@@ -38,7 +38,7 @@ class fundefs extends ASMLrule{
         childrens[4]=e;
     }
 
-    public fundefs(fundefs parent, LET a, UNDERSC b,EQUAL c, asmt d) {
+    public fundefs(ASMLrule parent, LET a, UNDERSC b,EQUAL c, asmt d) {
         this.parent = parent;
         this.childrens = new ASML[4];
         childrens[0]=a;

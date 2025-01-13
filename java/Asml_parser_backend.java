@@ -11,49 +11,13 @@ class Asml_parser_backend{
 	 * @return ARM code
 	 * @throws IllegalArgumentException when the complation fails
 	 */
-	public String translate_to_arm(String program_text) throws IllegalArgumentException{
+	public String translate_to_arm(topLevel instruction) throws IllegalArgumentException{
 
-		String left_to_translate=program_text;
-		String output="";
-
-
-		int i;
-		while(left_to_translate.length()>0) {
-			i=next_line_idx(0,left_to_translate); // at the moment we suppose we can translate line by line
-			output+=translate_instruction(left_to_translate.substring(0, i));
-			left_to_translate=left_to_translate.substring(i);
-		}
-
-
-		return output;
+	
+		return translate_fundef(instruction<fundefs>.childrens[1]);
 	}
 
-    /**
-	 * @param currentIdx 
-	 * @param s : the string being explored
-	 * @return the index after the next token
-	 */
-	private int next_token_idx(int currentIdx, String s) {
-		//can be modified to go throught an ASMLnode tree instead of a String
-		while(currentIdx<s.length()&&s.charAt(currentIdx)==' '){currentIdx++;}
-		return currentIdx;
-	}
-
-	/**
-	 * @param currentIdx 
-	 * @param s : the string being explored
-	 * @return the start index of the next line
-	 */
-	private int next_line_idx(int currentIdx, String s) {
-
-		while(currentIdx+2<s.length()&&s.charAt(currentIdx)!='\r'&&s.charAt(currentIdx+1)!='\n') {
-			currentIdx++;
-		}
-		if(currentIdx+2<s.length()) { //nextline
-			return currentIdx+2;
-		}else { //end of string
-			return currentIdx;
-		}
+	private String translate_fundef(fundefs instruction){
 
 	}
 
@@ -63,9 +27,8 @@ class Asml_parser_backend{
 	 * @return The corresponding ARM instructions
 	 * @throws IllegalArgumentException if the instruction is incorect
 	 */
-	private String translate_instruction(String instruction) throws IllegalArgumentException{
+	private String translate_instruction(topLevel instruction) throws IllegalArgumentException{
 
-		String rest= instruction;
 		String ret= "";
 		int i=0;
 		int j;
