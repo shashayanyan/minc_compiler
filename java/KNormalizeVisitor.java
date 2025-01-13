@@ -44,40 +44,38 @@ public class KNormalizeVisitor implements Visitor {
 
     @Override
     public void visit(Add e) {
-        // We'll create fresh vars for the left and right parts of the Add
+        // generate fresh variables
         String var1 = freshvar();
         String var2 = freshvar();
 
-        // First, print "let var1 = <K-normal form of e.e1> in"
+        // print "let var1 = <K-normal form of e.e1> in"
         System.out.print("49 let " + var1 + " = ");
-        e.e1.accept(this); // This generates the code for e.e1 (only once!)
+        e.e1.accept(this); // generates the code for e.e1
         System.out.println(" in");
 
-        // Next, print "let var2 = <K-normal form of e.e2> in"
+        // print "let var2 = <K-normal form of e.e2> in"
         System.out.print("54 let " + var2 + " = ");
         e.e2.accept(this);
         System.out.println(" in");
 
-        // Finally, produce the actual `var1 + var2` expression
+        // `var1 + var2` expression
         System.out.print(var1 + " + " + var2);
     }
 
     @Override
     public void visit(Sub e) {
+        // same as Add
         String var1 = freshvar();
         String var2 = freshvar();
 
-        // First, print "let var1 = <K-normal form of e.e1> in"
         System.out.print("69 let " + var1 + " = ");
-        e.e1.accept(this); // This generates the code for e.e1 (only once!)
+        e.e1.accept(this);
         System.out.println(" in");
 
-        // Next, print "let var2 = <K-normal form of e.e2> in"
         System.out.print("74 let " + var2 + " = ");
         e.e2.accept(this);
         System.out.println(" in");
 
-        // Finally, produce the actual `var1 + var2` expression
         System.out.print(var1 + " - " + var2);
     }
 
@@ -92,7 +90,7 @@ public class KNormalizeVisitor implements Visitor {
 
         } else {
             // Complex expression
-            System.out.println("96 let " + e.id + " = ");
+            System.out.print("96 let " + e.id + " = ");
             e.e1.accept(this);
             System.out.println(" in ");
 
@@ -102,33 +100,223 @@ public class KNormalizeVisitor implements Visitor {
 
     @Override
     public void visit(Not e) {
-        // System.out.println("executed not e");
-        // normalise inner expression
-        e.e.accept(this);
-
         // generate fresh var
         String var = freshvar();
 
-        // print transformatin
-        System.out.println("112 let " + var + " = not ( ");
+        // print transformation
+        System.out.println("112 let " + var + " = ");
         e.e.accept(PrintVisitor);
-        System.out.println(" in");
+        System.out.println(" in not " + var);
     }
 
     @Override
     public void visit(Neg e) {
-        // System.out.println("executed neg e");
+        // generate fresh variable
+        String var = freshvar();
+
+        System.out.print("124let " + var + " = ");
+        e.e.accept(PrintVisitor);
+        System.out.print(" in -(" + var + ")");
+    }
+
+    @Override
+    public void visit(Eq e) {
+        // generate fresh variables
+        String var1 = freshvar();
+        String var2 = freshvar();
+
+        // print transformation
+        System.out.print("let " + var1 + " = ");
+        e.e1.accept(this);
+        System.out.println(" in");
+
+        System.out.print("let " + var2 + " = ");
+        e.e2.accept(this);
+        System.out.println(" in");
+
+        System.out.print(var1 + " = " + var2);
+    }
+
+    @Override
+    public void visit(LE e) {
+        // generate fresh variables
+        String var1 = freshvar();
+        String var2 = freshvar();
+
+        // print transformation
+        System.out.print("let " + var1 + " = ");
+        e.e1.accept(this);
+        System.out.println(" in");
+
+        System.out.print("let " + var2 + " = ");
+        e.e2.accept(this);
+        System.out.println(" in");
+
+        System.out.print(var1 + " <= " + var2);
+    }
+
+    @Override
+    public void visit(If e) {
+        // Generate fresh variables for the condition and branches
+        String condVar = freshvar();
+        String thenVar = freshvar();
+        String elseVar = freshvar();
+
+        // Normalize the condition part
+        System.out.println("let " + condVar + " = ");
+        e.e1.accept(this);
+        System.out.println(" in");
+
+        System.out.print("if " + condVar);
+        System.out.println(" then ");
+        System.out.println("let " + thenVar + " = ");
+        e.e2.accept(this);
+        System.out.println(" else ");
+        System.out.println("let " + elseVar + " = ");
+        e.e3.accept(this);
+    }
+
+    @Override
+    public void visit(LetRec e) {
+        // Print the let rec expression
+        System.out.println("let rec " + e.fd.id + " =");
+        e.fd.e.accept(this); // Process the function body
+        System.out.println(" in");
+
+        // Normalize the expression after the function definition
         e.e.accept(this);
+    }
 
-        String innerVar = freshvar();
-        String resultVar = freshvar();
+    @Override
+    public void visit(App e) {
+        String funcVar = freshvar();
+        System.out.print("let " + funcVar + " = ");
+        e.e.accept(this);
+        System.out.println(" in");
 
-        System.out.println("124let " + innerVar + " = ");
-        e.e.accept(PrintVisitor);
+        List<String> argVars = new ArrayList<>();
+        for (Exp arg : e.es) {
+            String argVar = freshvar();
+            System.out.println("let " + argVar + " = ");
+            arg.accept(this);
+            System.out.println(" in");
+            argVars.add(argVar);
+        }
+
+        System.out.println(funcVar + "(" + String.join(", ", argVars) + ")");
+    }
+
+    @Override
+    public void visit(Tuple e) {
+        // Generate fresh variables for each element in the tuple
+        List<String> vars = new ArrayList<>();
+        for (Exp exp : e.es) {
+            String var = freshvar();
+            System.out.print("let " + var + " = ");
+            exp.accept(this);
+            System.out.println(" in");
+            vars.add(var);
+        }
+
+        System.out.println("(" + String.join(", ", vars) + ")");
+    }
+
+    @Override
+    public void visit(LetTuple e) {
+        // fresh variables for each element in the tuple
+        List<String> vars = new ArrayList<>();
+        for (int i = 0; i < e.ids.size(); i++) {
+            vars.add(freshvar());
+        }
+
+        // Print the let expressions for each element in the tuple
+        for (int i = 0; i < e.ids.size(); i++) {
+            System.out.print("let " + vars.get(i) + " = ");
+            e.e1.accept(this);
+            System.out.println(" in");
+        }
+
+        // Print the body of the let-tuple expression
+        e.e2.accept(this);
+    }
+
+    @Override
+    public void visit(Array e) {
+        //fresh variables for the array size and initial value
+        String sizeVar = freshvar();
+        String initVar = freshvar();
+
+        System.out.print("let " + sizeVar + " = ");
+        e.e1.accept(this);
         System.out.println(" in");
-        System.out.println("128 let " + resultVar + " = - ( ");
-        e.e.accept(PrintVisitor);
+
+        System.out.print("let " + initVar + " = ");
+        e.e2.accept(this);
         System.out.println(" in");
+
+        System.out.println("Array.create(" + sizeVar + ", " + initVar + ")");
+    }
+    @Override
+    public void visit(Get e) {
+        //fresh variables for the array and index
+        String arrayVar = freshvar();
+        String indexVar = freshvar();
+
+        
+        System.out.print("let " + arrayVar + " = ");
+        e.e1.accept(this);
+        System.out.println(" in");
+
+        System.out.print("let " + indexVar + " = ");
+        e.e2.accept(this);
+        System.out.println(" in");
+        System.out.println(arrayVar + "[" + indexVar + "]");
+    }
+
+    @Override
+    public void visit(Put e) {
+        //fresh variables for the array, index, and value
+        String arrayVar = freshvar();
+        String indexVar = freshvar();
+        String valueVar = freshvar();
+
+        System.out.print("let " + arrayVar + " = ");
+        e.e1.accept(this);
+        System.out.println(" in");
+
+        System.out.print("let " + indexVar + " = ");
+        e.e2.accept(this);
+        System.out.println(" in");
+
+        System.out.print("let " + valueVar + " = ");
+        e.e3.accept(this);
+        System.out.println(" in");
+        System.out.println(arrayVar + "[" + indexVar + "] <- " + valueVar);
+    }
+
+    @Override
+    public void visit(FNeg e) {
+        return;
+    }
+
+    @Override
+    public void visit(FAdd e) {
+        return;
+    }
+
+    @Override
+    public void visit(FSub e) {
+        return;
+    }
+
+    @Override
+    public void visit(FMul e) {
+        return;
+    }
+
+    @Override
+    public void visit(FDiv e) {
+        return;
     }
 
     // @Override
@@ -239,203 +427,5 @@ public class KNormalizeVisitor implements Visitor {
     // System.out.println("235 let " + resultVar + " = " + var1 + " /. " + var2 + "
     // in"); // similarly
     // }
-
-    @Override
-    public void visit(Eq e) {
-        // System.out.println("executed Eq e");
-        // transform left and right expressions
-        e.e1.accept(this);
-        e.e2.accept(this);
-
-        // generate variables
-        String var1 = freshvar();
-        String var2 = freshvar();
-
-        // let expression
-        System.out.println("250 let " + var1 + " = ");
-        e.e1.accept(PrintVisitor);
-        System.out.println(" in");
-        System.out.println("253 let " + var2 + " = ");
-        e.e2.accept(PrintVisitor);
-        System.out.println(" in");
-        System.out.println(var1 + " = " + var2);
-
-    }
-
-    @Override
-    public void visit(LE e) {
-        // System.out.println("executed LE e");
-        // transform left and right expressions
-        e.e1.accept(this);
-        e.e2.accept(this);
-
-        // generate variables
-        String var1 = freshvar();
-        String var2 = freshvar();
-
-        // let expression
-        System.out.println("272 let " + var1 + " = ");
-        e.e1.accept(PrintVisitor);
-        System.out.println(" in");
-        System.out.println("275 let " + var2 + " = ");
-        e.e2.accept(PrintVisitor);
-        System.out.println(" in");
-        System.out.println(var1 + " <= " + var2);
-    }
-
-    @Override
-    public void visit(If e) {
-        // System.out.println("executed If e");
-        e.e1.accept(this); // e1 is boolean condition
-        e.e2.accept(this); // e2 is expression after then
-        e.e3.accept(this); // e3 is expression after else
-
-        // generate variables
-        String var1 = freshvar();
-        String var2 = freshvar();
-        String var3 = freshvar();
-
-        // let expression
-        System.out.println("294  let " + var1 + " = ");
-        e.e1.accept(PrintVisitor);
-        System.out.println(" in");
-        System.out.println("if " + var1 + " then " + var2 + " else " + var3);
-    }
-
-    @Override
-    public void visit(LetRec e) {
-        // System.out.println("executed LetRec e");
-        // Normalize the function body
-        e.fd.e.accept(this);
-
-        // Generate fresh variable for the function
-        String funcVar = freshvar();
-
-        // Print the let rec expression
-        System.out.println("let rec " + funcVar + " = fun " + e.fd.id + " -> ");
-        e.fd.e.accept(this); // Process the function body
-
-        // Normalize the expression after the function definition
-        e.e.accept(this);
-    }
-
-    @Override
-    public void visit(App e) {
-        // 1) Print the function part
-        if (e.e instanceof Var) {
-            // Print the function name (e.g., print_int)
-            Var funcVar = (Var) e.e;
-            System.out.print(funcVar.id);
-        } else {
-            // If the function is some other expression, handle that or K-normalize
-            e.e.accept(this);
-        }
-
-        // 2) Print the arguments
-        System.out.print("(");
-        for (int i = 0; i < e.es.size(); i++) {
-            if (i > 0) {
-                System.out.print(", ");
-            }
-            // If the argument is atomic, just print it; else K-normalize or do freshvar
-            // logic
-            e.es.get(i).accept(this);
-        }
-        System.out.println(")");
-    }
-
-    @Override
-    public void visit(Tuple e) {
-        // System.out.println("executed Tuple e");
-        List<String> vars = new ArrayList<>();
-        for (Exp exp : e.es) {
-            exp.accept(this);
-            vars.add(freshvar());
-        }
-
-        for (int i = 0; i < e.es.size(); i++) {
-            System.out.println("349 let " + vars.get(i) + " = ");
-            e.es.get(i).accept(PrintVisitor);
-            System.out.println(" in");
-        }
-
-        System.out.println("(" + String.join(", ", vars) + ")");
-
-    }
-
-    @Override
-    public void visit(LetTuple e) {
-        // System.out.println("executed LetTuple e");
-        e.e1.accept(this);
-        e.e2.accept(this);
-
-        String var1 = freshvar();
-        String var2 = freshvar();
-
-        System.out.println("367 let  " + var1 + " = " + e.ts);
-    }
-
-    @Override
-    public void visit(Array e) {
-        // System.out.println("executed Array e");
-        e.e1.accept(this);
-        e.e2.accept(this);
-
-        String var1 = freshvar();
-        String var2 = freshvar();
-        String resultVar = freshvar();
-
-        System.out.println("380 let " + var1 + " = ");
-        e.e1.accept(PrintVisitor);
-        System.out.println(" in");
-        System.out.println("383 let " + var2 + " = ");
-        e.e2.accept(PrintVisitor);
-        System.out.println(" in");
-        System.out.println("386 let " + resultVar + " = Array.create(" + var1 + ", " + var2 + ") in");
-    }
-
-    @Override
-    public void visit(Get e) {
-        // System.out.println("executed Get e");
-        e.e1.accept(this);
-        e.e2.accept(this);
-
-        String var1 = freshvar();
-        String var2 = freshvar();
-        String resultVar = freshvar();
-
-        System.out.println("399 let " + var1 + " = ");
-        e.e1.accept(PrintVisitor);
-        System.out.println(" in");
-        System.out.println("402 let " + var2 + " = ");
-        e.e2.accept(PrintVisitor);
-        System.out.println(" in");
-        System.out.println("405 let " + resultVar + " = " + var1 + ".( " + var2 + " ) in");
-    }
-
-    @Override
-    public void visit(Put e) {
-        // System.out.println("executed Put e");
-        e.e1.accept(this);
-        e.e2.accept(this);
-        e.e3.accept(this);
-
-        // generate variables
-        String var1 = freshvar();
-        String var2 = freshvar();
-        String var3 = freshvar();
-
-        // let expression
-        System.out.println("421 let " + var1 + " = ");
-        e.e1.accept(PrintVisitor);
-        System.out.println(" in");
-        System.out.println("424 let " + var2 + " = ");
-        e.e2.accept(PrintVisitor);
-        System.out.println(" in");
-        System.out.println(" 427 let " + var3 + " = ");
-        e.e3.accept(PrintVisitor);
-        System.out.println(" in");
-        System.out.println(var1 + ".( " + var2 + " ) <- " + var3);
-    }
 
 }
