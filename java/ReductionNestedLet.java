@@ -140,17 +140,24 @@ public class ReductionNestedLet implements ObjVisitor<Exp> {
     }
 
     //--------------------------------------------------------------------------------
-    //                                  Need changes
+    //                                  Changed
     //--------------------------------------------------------------------------------
 
     @Override
     public Exp visit(Let e) {
+        //Take e1, e2
         Exp newE1 = e.e1.accept(this);
         Exp newE2 = e.e2.accept(this);
-        System.out.println(newE1 + " " + newE2);
+
+        //if newE1 is a let, we need to remove it
+        if (newE1 instanceof Let) {
+            Let nestedLet = (Let) newE1;
+            //Creating a ne Let beeing newE1
+            //taking e2 as newE1 body
+            return new Let(nestedLet.id, nestedLet.t, nestedLet.e1, new Let(e.id, e.t, nestedLet.e2, newE2));
+        }
+        //otherwise, return the transformed Let
         return new Let(new Id(e.id.id), e.t, newE1, newE2);
     }
-
-
 
 }
