@@ -21,12 +21,14 @@ public class Main {
       height = expression.accept(v);
       System.out.println("using HeightVisitor: " + height);
 
-      System.out.println("after k-normalisation:");
-      
-      KNormalizeVisitor knormalizeVisitor = new KNormalizeVisitor();
-      Exp KnormedExp = expression.accept(new KNormalizeVisitor());
-      PrintVisitor printer = new PrintVisitor();
-      KnormedExp.accept(printer);
+      System.out.println("------ Alpha Conversion ----");
+      AlphaConversionVisitor alphaConverter = new AlphaConversionVisitor();
+      Exp alphaConvertedExpression = expression.accept(alphaConverter);
+
+      // Print the alpha-converted AST
+      System.out.println("Alpha-converted AST:");
+      alphaConvertedExpression.accept(new PrintVisitor());
+      System.out.println();
 
     } catch (Exception e) {
       e.printStackTrace();
