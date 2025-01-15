@@ -217,22 +217,38 @@ public class KNormalizeVisitor implements ObjVisitor<Exp> {
     public Exp visit(App e) {
         Exp knfFunc = e.e.accept(this);
 
+        //needs fixing bc lakhbatit bil id w el exp
+        //normalising each argument
         List<Exp> knfArgs = new ArrayList<>();
         for (Exp arg : e.es) {
             knfArgs.add(arg.accept(this));
         }
 
         Id funcVar = new Id(freshvar());
-        Id argVar = new Id(freshvar());
 
-        Exp app = new App(new Var(funcVar), List.of(new Var(argVar)));
+        //generating a fresh variable for each argument
+        List<Id> argIds = new ArrayList<>();
+        for (int i = 0; i < knfArgs.size(); i++) {
+            argIds.add(new Id(freshvar()));
+        }
 
-        Exp letArg = new Let(argVar, new TInt(), knfArgs.get(0), app);
+        //changing the arguments list to a list of expressions
+        List <Exp> argVars = new ArrayList<>();
+        for (Id aId : argIds) {
+            argVars.add(new Var(aId));
+        }
+        Exp app = new App(new Var(funcVar), argVars);
 
-        // let funcVar = knfFunc in letArg
-        Exp letFunc = new Let(funcVar, new TInt(), knfFunc, letArg);
+        //nesting let expressions in reverse order i.e outermost let is the first argument
+        for(int i = knfArgs.size() - 1; i >= 0; i--) {
+            Exp argValue = knfArgs.get(i);
+            Id aId = argIds.get(i);
+            app = new Let(aId, new TInt(), argValue, app);
+        }
 
-        return letFunc;
+        app = new Let(funcVar,  new TInt(), knfFunc, app);
+
+        return app;
     }
 
     @Override

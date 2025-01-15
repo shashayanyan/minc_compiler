@@ -23,7 +23,10 @@ public class Main {
 
       System.out.println("after k-normalisation:");
       
-      expression.accept(new KNormalizeVisitor());
+      KNormalizeVisitor knormalizeVisitor = new KNormalizeVisitor();
+      Exp KnormedExp = expression.accept(new KNormalizeVisitor());
+      PrintVisitor printer = new PrintVisitor();
+      KnormedExp.accept(printer);
 
     } catch (Exception e) {
       e.printStackTrace();
