@@ -179,9 +179,9 @@ public class KNormalizeVisitor implements ObjVisitor<Exp> {
 
     @Override
     public Exp visit(If e) {
-        Exp knfCond = e.e1.accept(this); 
-        Exp knfThen = e.e2.accept(this); 
-        Exp knfElse = e.e3.accept(this); 
+        Exp knfCond = e.e1.accept(this);
+        Exp knfThen = e.e2.accept(this);
+        Exp knfElse = e.e3.accept(this);
 
         Id condVar = new Id(freshvar());
         Id thenVar = new Id(freshvar());
@@ -203,6 +203,7 @@ public class KNormalizeVisitor implements ObjVisitor<Exp> {
 
         return letCond;
     }
+
     @Override
     public Exp visit(LetRec e) {
         Exp knfBody = e.fd.e.accept(this);
@@ -217,8 +218,8 @@ public class KNormalizeVisitor implements ObjVisitor<Exp> {
     public Exp visit(App e) {
         Exp knfFunc = e.e.accept(this);
 
-        //needs fixing bc lakhbatit bil id w el exp
-        //normalising each argument
+        // needs fixing bc lakhbatit bil id w el exp
+        // normalising each argument
         List<Exp> knfArgs = new ArrayList<>();
         for (Exp arg : e.es) {
             knfArgs.add(arg.accept(this));
@@ -226,100 +227,119 @@ public class KNormalizeVisitor implements ObjVisitor<Exp> {
 
         Id funcVar = new Id(freshvar());
 
-        //generating a fresh variable for each argument
+        // generating a fresh variable for each argument
         List<Id> argIds = new ArrayList<>();
         for (int i = 0; i < knfArgs.size(); i++) {
             argIds.add(new Id(freshvar()));
         }
 
-        //changing the arguments list to a list of expressions
-        List <Exp> argVars = new ArrayList<>();
+        // changing the arguments list to a list of expressions
+        List<Exp> argVars = new ArrayList<>();
         for (Id aId : argIds) {
             argVars.add(new Var(aId));
         }
         Exp app = new App(new Var(funcVar), argVars);
 
-        //nesting let expressions in reverse order i.e outermost let is the first argument
-        for(int i = knfArgs.size() - 1; i >= 0; i--) {
+        // nesting let expressions in reverse order i.e outermost let is the first
+        // argument
+        for (int i = knfArgs.size() - 1; i >= 0; i--) {
             Exp argValue = knfArgs.get(i);
             Id aId = argIds.get(i);
             app = new Let(aId, new TInt(), argValue, app);
         }
 
-        app = new Let(funcVar,  new TInt(), knfFunc, app);
+        app = new Let(funcVar, new TInt(), knfFunc, app);
 
         return app;
     }
 
     @Override
     public Exp visit(Tuple e) {
-        // Generate fresh variables for each element in the tuple
-        List<String> vars = new ArrayList<>();
-        for (Exp exp : e.es) {
-            String var = freshvar();
-            System.out.print("let " + var + " = ");
-            exp.accept(this);
-            System.out.println(" in");
-            vars.add(var);
+        List<Exp> knfElements = new ArrayList<>();
+        List<Id> elementVars = new ArrayList<>();
+
+        // normalise each element in the tuple
+        for (Exp element : e.es) {
+            knfElements.add(element.accept(this));
         }
 
-        System.out.println("(" + String.join(", ", vars) + ")");
-        return e;
+        //fresh variables for each element
+        for (int i = 0; i < knfElements.size(); i++) {
+            elementVars.add(new Id(freshvar()));
+        }
+
+        List<Exp> varRefs = new ArrayList<>();
+        for (Id var : elementVars) {
+            varRefs.add(new Var(var));
+        }
+        Exp tupleExp = new Tuple(varRefs);
+
+        //nested let expressions for each element(also in reverse order)
+        for (int i = knfElements.size() - 1; i >= 0; i--) {
+            tupleExp = new Let(elementVars.get(i), new TInt(), knfElements.get(i), tupleExp);
+        }
+
+        return tupleExp;
     }
 
+    //not working
     @Override
     public Exp visit(LetTuple e) {
-        // fresh variables for each element in the tuple
-        List<String> vars = new ArrayList<>();
-        for (int i = 0; i < e.ids.size(); i++) {
-            vars.add(freshvar());
+        //similar to Tuple
+        Exp knfE1 = e.e1.accept(this);
+
+        List<Id> freshVars = new ArrayList<>();
+        for (Id id : e.ids) {
+            freshVars.add(new Id(freshvar()));
         }
 
-        // Print the let Expessions for each element in the tuple
-        for (int i = 0; i < e.ids.size(); i++) {
-            System.out.print("let " + vars.get(i) + " = ");
-            e.e1.accept(this);
-            System.out.println(" in");
+        Exp body = e.e2.accept(this);
+
+        for (int i = e.ids.size() - 1; i >= 0; i--) {
+            body = new Let(freshVars.get(i), e.ts.get(i), new Var(e.ids.get(i)), body);
         }
 
-        // Print the body of the let-tuple Expession
-        e.e2.accept(this);
-        return e;
+        return new LetTuple(freshVars, e.ts, knfE1, body);
     }
 
     @Override
     public Exp visit(Array e) {
-        // fresh variables for the array size and initial value
-        String sizeVar = freshvar();
-        String initVar = freshvar();
+        Exp knfSize = e.e1.accept(this);
+        Exp knfInit = e.e2.accept(this);
 
-        System.out.print("let " + sizeVar + " = ");
-        e.e1.accept(this);
-        System.out.println(" in");
+        Id sizeVar = new Id(freshvar());
+        Id initVar = new Id(freshvar());
 
-        System.out.print("let " + initVar + " = ");
-        e.e2.accept(this);
-        System.out.println(" in");
+        // Array.create(sizeVar, initVar)
+        Exp arrayExp = new Array(new Var(sizeVar), new Var(initVar));
 
-        System.out.println("Array.create(" + sizeVar + ", " + initVar + ")");
-        return e;
+        // let initVar = knfInit in Array.create(sizeVar, initVar)
+        Exp letInit = new Let(initVar, new TInt(), knfInit, arrayExp);
+
+        // let sizeVar = knfSize in (let initVar = knfInit in Array.create(sizeVar, initVar))
+        Exp letSize = new Let(sizeVar, new TInt(), knfSize, letInit);
+
+        return letSize;
     }
-
+    
     @Override
     public Exp visit(Get e) {
-        // fresh variables for the array and index
-        String arrayVar = freshvar();
-        String indexVar = freshvar();
+        Exp knfArray = e.e1.accept(this);
+        Exp knfIndex = e.e2.accept(this);
 
-        System.out.print("let " + arrayVar + " = ");
-        e.e1.accept(this);
-        System.out.println(" in");
+        Id arrayVar = new Id(freshvar());
+        Id indexVar = new Id(freshvar());
 
-        System.out.print("let " + indexVar + " = ");
-        e.e2.accept(this);
-        System.out.println(" in");
-        System.out.println(arrayVar + "[" + indexVar + "]");
-        return e;
+        // arrayVar[indexVar]
+        Exp getExp = new Get(new Var(arrayVar), new Var(indexVar));
+
+        // let indexVar = knfIndex in arrayVar[indexVar]
+        Exp letIndex = new Let(indexVar, new TInt(), knfIndex, getExp);
+
+        // let arrayVar = knfArray in (let indexVar = knfIndex in arrayVar[indexVar])
+        Exp letArray = new Let(arrayVar, new TInt(), knfArray, letIndex);
+
+        return letArray;
     }
 
     @Override
