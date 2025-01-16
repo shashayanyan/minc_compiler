@@ -20,6 +20,45 @@ abstract class ASML{
 
 abstract class ASMLrule extends ASML{
      public ASML childrens[];
+
+     private String operator;
+     private String adress1;
+     private String adress2;
+     private String adress3;
+
+     void setOperator(String s){
+          operator=s;
+     }
+     //supposed to be a register
+     void setAdress1(String s){
+          adress1=s;
+     }
+     //supposed to be a register
+     void setAdress2(String s){
+          adress2=s;
+     }
+     //can contain two argument or no argument if need be
+     void setAdress3(String s){
+          adress3=s;
+     }
+
+     String getOperator(){
+          return operator;
+     }
+
+     String getAdress1(){
+          return adress1;
+     }
+
+     String getAdress2(){
+          return adress2;
+     }
+
+     String getAdress3(){
+          return adress3;
+     }
+
+     
 }
 
 abstract class ASMLtoken extends ASML{       
