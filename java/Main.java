@@ -3,36 +3,128 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-  static public void main(String argv[]) {    
-    try {
-      Parser p = new Parser(new Lexer(new FileReader(argv[0])));
-      Exp expression = (Exp) p.parse().value;      
-      assert (expression != null);
+    public static void main(String[] args) {
+        java.util.Scanner scanner = new java.util.Scanner(System.in);
 
-      System.out.println("------ AST ------");
-      expression.accept(new PrintVisitor());
-      System.out.println();
+        System.out.println("");
+        System.out.println("Type 'help' for a list of commands or 'quit' to exit.");
 
-      System.out.println("------ Height of the AST ----");
-      int height = Height.computeHeight(expression);
-      System.out.println("using Height.computeHeight: " + height);
+        boolean running = true;
 
-      ObjVisitor<Integer> v = new HeightVisitor();
-      height = expression.accept(v);
-      System.out.println("using HeightVisitor: " + height);
+        while (running) {
+            System.out.print("\n" + "> ");
+            String input = scanner.nextLine().trim();
+            String[] parts = input.split("\\s+");
 
-      System.out.println("------ Alpha Conversion ----");
-      AlphaConversionVisitor alphaConverter = new AlphaConversionVisitor();
-      Exp alphaConvertedExpression = expression.accept(alphaConverter);
+            if (parts.length == 0) continue;
 
-      // Print the alpha-converted AST
-      System.out.println("Alpha-converted AST:");
-      alphaConvertedExpression.accept(new PrintVisitor());
-      System.out.println();
+            String command = parts[0].toLowerCase();
 
-    } catch (Exception e) {
-      e.printStackTrace();
+            switch (command) {
+                case "help":
+                    printUsage();
+                    break;
+
+                case "quit":
+                    System.out.println("Exiting...");
+                    running = false;
+                    break;
+
+                case "run":
+                    if (parts.length < 3) {
+                        System.out.println("Usage: run <file> [--k-norm --alpha --reduce-let --closure --asml]");
+                    } else {
+                        String file = parts[1];
+                        List<String> options = Arrays.asList(parts).subList(2, parts.length);
+                        processFile(file, options);
+                    }
+                    break;
+
+                default:
+                    System.out.println("Unknown command: " + command);
+                    System.out.println("Type 'help' for a list of commands.");
+            }
+        }
+
+        scanner.close();
     }
-  }
-}
 
+    private static void processFile(String file, List<String> options) {
+        try {
+            System.out.println("Processing file: " + file);
+            Parser parser = new Parser(new Lexer(new FileReader(file)));
+            Exp expression = (Exp) parser.parse().value;
+
+            for (String option : options) {
+                switch (option) {
+                    case "-k-norm":
+                        System.out.println("Performing K-Normalization...");
+                        expression = expression.accept(new KNormalizeVisitor());
+                        System.out.println("K-Normalized AST:");
+                        expression.accept(new PrintVisitor());
+                        break;
+
+                    case "-alpha":
+                        System.out.println("Performing Alpha-Conversion...");
+                        expression = expression.accept(new AlphaConversionVisitor());
+                        System.out.println("Alpha-Converted AST:");
+                        expression.accept(new PrintVisitor());
+                        break;
+
+                    case "-reduce-let":
+                        System.out.println("Reducing Nested Let-Expressions...");
+                        expression = expression.accept(new ReductionNestedLet());
+                        System.out.println("Reduced AST:");
+                        expression.accept(new PrintVisitor());
+                        break;
+
+                    case "-closure":
+                        System.out.println("Performing Closure Conversion...");
+                    //    expression = expression.accept(new ClosureConversionVisitor());
+                        System.out.println("Closure-Converted AST:");
+                    //    expression.accept(new PrintVisitor());
+                        System.out.println("$$$$ Not implemented yet");
+                        break;
+
+                    case "-asml":
+                        System.out.println("Generating ASML code...");
+                    //    String asmlCode = expression.accept(new ASMLGeneratorVisitor());
+                        System.out.println("ASML Code:");
+                    //    System.out.println(asmlCode);
+                        System.out.println("$$$$ Not implemented yet");
+                        break;
+
+                    default:
+                        System.out.println("Unknown option: " + option);
+                        break;
+                }
+            }
+
+        } catch (Exception e) {
+            System.out.println("Error processing file: " + file);
+            e.printStackTrace();
+        }
+    }
+
+    private static void printUsage() {
+        System.out.println("Available commands:");
+        System.out.println("  help                Display this help message");
+        System.out.println("  quit                Exit the program");
+        System.out.println("  run <file> [options] Process the specified file with the given options");
+        System.out.println("Options:");
+        System.out.println("  --k-norm      Perform K-Normalization");
+        System.out.println("  --alpha       Perform Alpha-Conversion");
+        System.out.println("  --reduce-let  Reduce Nested Let-Expressions");
+        System.out.println("  --closure     Perform Closure Conversion");
+        System.out.println("  --asml        Generate ASML code");
+        System.out.println("  --test        Test all the file from the same directory");
+        /*
+         * closure, asml, test are not implemented, they should be implemented as :
+         * closure : like the previous one
+         * asml : like the previous one
+         * test : we move into a directory that contains 2 directorys (input / expected output), for each file in
+         * the input we compare it to the expected output, if good, test x is completed. We move to the next input file.
+         * We should do tests for each options, so maybe we will have multiples expected output for differents options.
+         */
+    }
+}
