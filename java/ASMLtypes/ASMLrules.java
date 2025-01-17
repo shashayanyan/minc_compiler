@@ -38,6 +38,7 @@ class fundefs extends ASMLrule{
         childrens[4]=e;
     }
 
+    //the return value of the function is uniportant in this case
     public fundefs(ASMLrule parent, LET a, UNDERSC b,EQUAL c, asmt d) {
         this.parent = parent;
         this.childrens = new ASML[4];
@@ -49,49 +50,74 @@ class fundefs extends ASMLrule{
 
     @Override
     public String translate() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        switch (childrens.length) {
+            case 4:
+                return childrens[3].translate();
+
+            case 5:
+            return "mov "+childrens[1].translate()+" ,"+childrens[3].translate()+'\n'+childrens[4].translate();
+            case 6:    
+            //TODO not finished
+            return 
+            "mov "+childrens[1].translate()+", %i7"+'\n'
+            +childrens[5].translate();
+                
+            default:
+                throw new AssertionError();
+        }
     }
 }
 
+
+//DONE ?
 class formal_args extends ASMLrule{
 
-    
+    static int argId=0;
+    //can't reset it at the beginnig
+    static String ret="";
+    String retFinal;
   
     public formal_args(ASMLrule parent, IDENT a, formal_args b) {
         this.parent = parent;
         this.childrens = new ASML[2];
         childrens[0]=a;
         childrens[1]=b;
-
+        ret+="mov %i"+argId+", "+a.translate()+'\n';   
+        argId++;
+        if (argId>5){//maybe four registers only
+            //need to find a solution
+            System.out.println("too many argument for the argument registers");
+        }
+        ret+= b.translate();
     }
 
-    //Please avoid using this one if possible and resort to IDENT formal_args -> NIL
     public formal_args(ASMLrule parent, IDENT a) {
         this.parent = parent;
         this.childrens = new ASML[1];
         childrens[0]=a;
+
+        ret+="mov %i"+argId+", "+a.translate()+'\n';
+        argId=0;
+        retFinal=ret;
+        ret="";
     }
 
     public formal_args(ASMLrule parent, NIL a) {
         this.parent = parent;
         this.childrens = new ASML[1];
         childrens[0]=a;
+
+        argId=0;
+        retFinal=ret;
+        ret="";
     }
 
     @Override
     public String translate() {
-        String ret="";
-        
-        //the children
-        for (ASML children : childrens) {
-            ret+=children.translate();
-        }
-
-        return ret;
+        return retFinal;
     }
-
-
 }
+
 
 class asmt extends ASMLrule{
 
@@ -124,22 +150,30 @@ class asmt extends ASMLrule{
         this.parent = parent;
         this.childrens = new ASML[1];
         childrens[0]=a;
-        ret="!!!!!!!!!!!!!not this";
+        ret=a.translate();
     }
 
 
-    @Override //incomplete
+    @Override 
     public String translate() {
         return ret;
     }
 }
 
 class exp extends ASMLrule{
+
+    static int argId=0;
+    static String ret ="";
+    String retFinal;
   
     public exp(ASMLrule parent, NOP a) {
         this.parent = parent;
         this.childrens = new ASML[1];
         childrens[0]=a;
+        ret+="NOP \n";
+        retFinal=ret;
+        ret="";
+        argId=0;
     }
 
     public exp(fundefs parent, LPAREN a, exp b, RPAREN c) {
@@ -148,30 +182,31 @@ class exp extends ASMLrule{
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
+        ret+=b.translate();
     }
 
     public exp(fundefs parent, INT a) {
         this.parent = parent;
         this.childrens = new ASML[1];
         childrens[0]=a;
-        setAdress1(a.translate());
-        setAdress2(null);
+        ret+=a.translate();
+        argId++;
     }
 
     public exp(fundefs parent, IDENT a) {
         this.parent = parent;
         this.childrens = new ASML[1];
         childrens[0]=a;
-        setAdress1(a.translate());
-        setAdress2(null);
+        ret+=a.translate();
+        argId++;
     }
 
     public exp(fundefs parent, LABEL a) {
         this.parent = parent;
         this.childrens = new ASML[1];
         childrens[0]=a;
-        setAdress1(a.translate());
-        setAdress2(null);
+        ret+=a.translate();
+        argId++;
     }
 
     public exp(fundefs parent, NEG a, IDENT b) {

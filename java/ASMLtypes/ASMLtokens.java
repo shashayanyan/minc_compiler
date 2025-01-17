@@ -17,6 +17,7 @@ class IDENT extends ASMLtoken{
 
     @Override
     public String translate() {
+        
         throw new UnsupportedOperationException("Not supported yet.");
     }
 }
