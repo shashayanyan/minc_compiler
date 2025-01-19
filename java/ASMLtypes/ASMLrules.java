@@ -2,7 +2,6 @@
 class topLevel extends ASMLrule{
 
     public topLevel(fundefs initialdefs) {
-        this.parent = null;
         this.childrens = new fundefs[1];
         childrens[0]=initialdefs;
     }
@@ -17,8 +16,7 @@ class topLevel extends ASMLrule{
 
 class fundefs extends ASMLrule{
   
-    public fundefs(ASMLrule parent, LET a, LABEL b, formal_args c, EQUAL d, asmt e, fundefs f) {
-        this.parent = parent;
+    public fundefs(LET a, LABEL b, formal_args c, EQUAL d, asmt e, fundefs f) {
         this.childrens = new ASML[6];
         childrens[0]=a;
         childrens[1]=b;
@@ -28,8 +26,7 @@ class fundefs extends ASMLrule{
         childrens[5]=f;
     }
 
-    public fundefs(ASMLrule parent, LET a, LABEL b, EQUAL c, FLOAT d, fundefs e) {
-        this.parent = parent;
+    public fundefs(LET a, LABEL b, EQUAL c, FLOAT d, fundefs e) {
         this.childrens = new ASML[5];
         childrens[0]=a;
         childrens[1]=b;
@@ -39,8 +36,8 @@ class fundefs extends ASMLrule{
     }
 
     //the return value of the function is uniportant in this case
-    public fundefs(ASMLrule parent, LET a, UNDERSC b,EQUAL c, asmt d) {
-        this.parent = parent;
+    public fundefs(LET a, UNDERSC b,EQUAL c, asmt d) {
+        
         this.childrens = new ASML[4];
         childrens[0]=a;
         childrens[1]=b;
@@ -77,8 +74,8 @@ class formal_args extends ASMLrule{
     static String ret="";
     String retFinal;
   
-    public formal_args(ASMLrule parent, IDENT a, formal_args b) {
-        this.parent = parent;
+    public formal_args( IDENT a, formal_args b) {
+        
         this.childrens = new ASML[2];
         childrens[0]=a;
         childrens[1]=b;
@@ -91,8 +88,8 @@ class formal_args extends ASMLrule{
         ret+= b.translate();
     }
 
-    public formal_args(ASMLrule parent, IDENT a) {
-        this.parent = parent;
+    public formal_args(IDENT a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
 
@@ -102,8 +99,8 @@ class formal_args extends ASMLrule{
         ret="";
     }
 
-    public formal_args(ASMLrule parent, NIL a) {
-        this.parent = parent;
+    public formal_args(NIL a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
 
@@ -123,8 +120,8 @@ class asmt extends ASMLrule{
 
     String ret;
   
-    public asmt(ASMLrule parent, LPAREN a, asmt b, RPAREN c) {
-        this.parent = parent;
+    public asmt( LPAREN a, asmt b, RPAREN c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
@@ -133,8 +130,8 @@ class asmt extends ASMLrule{
         ret=b.translate();
     }
 
-    public asmt(ASMLrule parent, LET a, IDENT b, EQUAL c, exp d, IN e, asmt f) {
-        this.parent = parent;
+    public asmt( LET a, IDENT b, EQUAL c, exp d, IN e, asmt f) {
+        
         this.childrens = new ASML[5];
         childrens[0]=a;
         childrens[1]=b;
@@ -146,8 +143,8 @@ class asmt extends ASMLrule{
         ret= d.translate()+", "+b.translate()+'\n'+f.translate();
     }
 
-    public asmt(ASMLrule parent, exp a) {
-        this.parent = parent;
+    public asmt( exp a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
         ret=a.translate();
@@ -166,8 +163,8 @@ class exp extends ASMLrule{
     static String ret ="";
     String retFinal;
   
-    public exp(ASMLrule parent, NOP a) {
-        this.parent = parent;
+    public exp( NOP a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
         ret+="NOP \n";
@@ -176,8 +173,8 @@ class exp extends ASMLrule{
         argId=0;
     }
 
-    public exp(fundefs parent, LPAREN a, exp b, RPAREN c) {
-        this.parent = parent;
+    public exp(LPAREN a, exp b, RPAREN c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
@@ -185,122 +182,101 @@ class exp extends ASMLrule{
         ret+=b.translate();
     }
 
-    public exp(fundefs parent, INT a) {
-        this.parent = parent;
+    public exp(INT a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
         ret+=a.translate();
         argId++;
     }
 
-    public exp(fundefs parent, IDENT a) {
-        this.parent = parent;
+    public exp(IDENT a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
         ret+=a.translate();
         argId++;
     }
 
-    public exp(fundefs parent, LABEL a) {
-        this.parent = parent;
+    public exp(LABEL a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
         ret+=a.translate();
         argId++;
     }
 
-    public exp(fundefs parent, NEG a, IDENT b) {
-        this.parent = parent;
+    public exp(NEG a, IDENT b) {
+        
         this.childrens = new ASML[2];
         childrens[0]=a;
         childrens[1]=b;
     }
 
-    public exp(fundefs parent, FNEG a, IDENT b) {
-        this.parent = parent;
+    public exp(FNEG a, IDENT b) {
+        
         this.childrens = new ASML[2];
         childrens[0]=a;
         childrens[1]=b;
     }
 
-    public exp(fundefs parent, FADD a, IDENT b, IDENT c) {
-        this.parent = parent;
+    public exp(FADD a, IDENT b, IDENT c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
-        setOperator(a.translate());
-        setAdress1(b.translate());
-        setAdress2(c.translate());
     }
 
-    public exp(fundefs parent, FSUB a, IDENT b, IDENT c) {
-        this.parent = parent;
+    public exp(FSUB a, IDENT b, IDENT c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
-        setOperator(a.translate());
-        setAdress1(b.translate());
-        setAdress2(c.translate());
     }
 
-    public exp(fundefs parent, FMUL a, IDENT b, IDENT c) {
-        this.parent = parent;
+    public exp(FMUL a, IDENT b, IDENT c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
-        setOperator(a.translate());
-        setAdress1(b.translate());
-        setAdress2(c.translate());
     }
 
-    public exp(fundefs parent, FDIV a, IDENT b, IDENT c) {
-        this.parent = parent;
+    public exp(FDIV a, IDENT b, IDENT c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
-        setOperator(a.translate());
-        setAdress1(b.translate());
-        setAdress2(c.translate());
     }
 
-    public exp(fundefs parent, NEW a, ident_or_imm b) {
-        this.parent = parent;
+    public exp(NEW a, ident_or_imm b) {
+        
         this.childrens = new ASML[2];
         childrens[0]=a;
         childrens[1]=b;
-        setOperator(a.translate());
-        setAdress1(b.translate());
-        setAdress2(null);
     }
 
-    public exp(fundefs parent, ADD a, IDENT b, ident_or_imm c) {
-        this.parent = parent;
+    public exp(ADD a, IDENT b, ident_or_imm c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
-        setOperator(a.translate());
-        setAdress1(b.translate());
-        setAdress2(c.translate());
     }
 
-    public exp(fundefs parent, SUB a, IDENT b, ident_or_imm c) {
-        this.parent = parent;
+    public exp(SUB a, IDENT b, ident_or_imm c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
-        setOperator(a.translate());
-        setAdress1(b.translate());
-        setAdress2(c.translate());
     }
 
-    public exp(fundefs parent, MEM a, LPAREN b, IDENT c, PLUS d, ident_or_imm e, RPAREN f) {
-        this.parent = parent;
+    public exp(MEM a, LPAREN b, IDENT c, PLUS d, ident_or_imm e, RPAREN f) {
+        
         this.childrens = new ASML[6];
         childrens[0]=a;
         childrens[1]=b;
@@ -310,8 +286,8 @@ class exp extends ASMLrule{
         childrens[5]=f;
     }
 
-    public exp(fundefs parent, MEM a, LPAREN b, IDENT c, PLUS d, ident_or_imm e, RPAREN f, ASSIGN g, IDENT h) {
-        this.parent = parent;
+    public exp(MEM a, LPAREN b, IDENT c, PLUS d, ident_or_imm e, RPAREN f, ASSIGN g, IDENT h) {
+        
         this.childrens = new ASML[8];
         childrens[0]=a;
         childrens[1]=b;
@@ -323,8 +299,8 @@ class exp extends ASMLrule{
         childrens[7]=h;
     }
 
-    public exp(fundefs parent, IF a, IDENT b, EQUAL c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
-        this.parent = parent;
+    public exp(IF a, IDENT b, EQUAL c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
+        
         this.childrens = new ASML[8];
         childrens[0]=a;
         childrens[1]=b;
@@ -336,8 +312,8 @@ class exp extends ASMLrule{
         childrens[7]=f;
     }
 
-    public exp(fundefs parent, IF a, IDENT b, LE c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
-        this.parent = parent;
+    public exp(IF a, IDENT b, LE c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
+        
         this.childrens = new ASML[8];
         childrens[0]=a;
         childrens[1]=b;
@@ -349,8 +325,8 @@ class exp extends ASMLrule{
         childrens[7]=f;
     }
 
-    public exp(fundefs parent, IF a, IDENT b, GE c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
-        this.parent = parent;
+    public exp(IF a, IDENT b, GE c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
+        
         this.childrens = new ASML[8];
         childrens[0]=a;
         childrens[1]=b;
@@ -362,8 +338,8 @@ class exp extends ASMLrule{
         childrens[7]=f;
     }
 
-    public exp(fundefs parent, IF a, IDENT b, FEQUAL c, IDENT d, THEN e, asmt f, ELSE g, asmt h) {
-        this.parent = parent;
+    public exp(IF a, IDENT b, FEQUAL c, IDENT d, THEN e, asmt f, ELSE g, asmt h) {
+        
         this.childrens = new ASML[8];
         childrens[0]=a;
         childrens[1]=b;
@@ -375,8 +351,8 @@ class exp extends ASMLrule{
         childrens[7]=f;
     }
 
-    public exp(fundefs parent, IF a, IDENT b, FLE c, IDENT d, THEN e, asmt f, ELSE g, asmt h) {
-        this.parent = parent;
+    public exp(IF a, IDENT b, FLE c, IDENT d, THEN e, asmt f, ELSE g, asmt h) {
+        
         this.childrens = new ASML[8];
         childrens[0]=a;
         childrens[1]=b;
@@ -388,16 +364,16 @@ class exp extends ASMLrule{
         childrens[7]=f;
     }
     
-    public exp(fundefs parent, CALL a, LABEL b, formal_args c) {
-        this.parent = parent;
+    public exp(CALL a, LABEL b, formal_args c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
     }
     // TODO vérifier si c'est bien APPCLO
-    public exp(fundefs parent, APPCLO a, IDENT b, formal_args c) {
-        this.parent = parent;
+    public exp(APPCLO a, IDENT b, formal_args c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
@@ -406,7 +382,7 @@ class exp extends ASMLrule{
 
     @Override
     public String translate() {
-        return getOperator()+' '+getAdress1()+", "+getAdress2();
+        return null;
     }
 }
 
@@ -414,8 +390,8 @@ class exp extends ASMLrule{
 
 class ident_or_imm extends ASMLrule{
 
-    public ident_or_imm(ASMLrule parent, INT a) {
-        this.parent = parent;
+    public ident_or_imm( INT a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
     }

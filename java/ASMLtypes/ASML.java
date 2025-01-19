@@ -1,6 +1,47 @@
-import java.util.HashMap;
 
 abstract class ASML{
+
+
+     // Generic traversal method
+     public void traverse(NodeProcessor processor) {
+          processor.process(this);
+     
+          // If this node has children, recursively process them
+          if (this instanceof ASMLrule rule && rule.childrens != null) {
+               for (ASML child : rule.childrens) {
+                    if (child != null) {
+                    child.traverse(processor);
+                    }
+               }     
+          }
+     }
+      
+      
+      // Functional interface for processing nodes
+      @FunctionalInterface
+      interface NodeProcessor {
+          void process(ASML node);
+      }
+      
+ 
+    public abstract String translate();
+}
+
+abstract class ASMLrule extends ASML{
+     public ASML childrens[];     
+}
+
+abstract class ASMLtoken extends ASML{       
+}
+
+
+//node object to represent the minCaml code in ASML in the shape of a tree
+
+     //parent in the AST
+
+    /*
+
+
 
      public ASMLrule parent;
      //hash map for immediate translation from the code text to ASML syntax
@@ -14,31 +55,12 @@ abstract class ASML{
           imediateTranslation.put("/","SDIV");
           return imediateTranslation;
     }
- 
-    public abstract String translate();
-}
-
-abstract class ASMLrule extends ASML{
-     public ASML childrens[];
-
-     private String operator;
-     private String adress1;
-     private String adress2;
-     private String adress3;
 
 
-     
-}
-
-abstract class ASMLtoken extends ASML{       
-}
 
 
-//node object to represent the minCaml code in ASML in the shape of a tree
 
-     //parent in the AST
 
-    /*
     private final static String LPAREN = "(";
     private final static String RPAREN = ")";
     private final static String PLUS   = "+";

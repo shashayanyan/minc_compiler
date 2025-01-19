@@ -2,12 +2,7 @@ class IDENT extends ASMLtoken{
 
     String name;
 
-    public IDENT(ASMLrule parent){
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    public IDENT(ASMLrule parent, String name) {
-        this.parent=parent;
+    public IDENT(String name) {
         this.name=name;
     }
     
@@ -25,8 +20,7 @@ class IDENT extends ASMLtoken{
 class FLOAT extends ASMLtoken{
 
     float i;
-    public FLOAT(ASMLrule parent, float value) {
-        this.parent=parent;
+    public FLOAT(float value) {
         i=value;
     }
     
@@ -43,8 +37,7 @@ class FLOAT extends ASMLtoken{
 class INT extends ASMLtoken{
 
     int i;
-    public INT(ASMLrule parent, int value) {
-        this.parent=parent;
+    public INT(int value) {
         i=value;
     }
     
@@ -60,8 +53,7 @@ class INT extends ASMLtoken{
 class LABEL extends ASMLtoken{
 
     String name;
-    public LABEL(ASMLrule parent, String name) {
-        this.parent=parent;
+    public LABEL(String name) {
         this.name=name;
     }
     
@@ -76,10 +68,7 @@ class LABEL extends ASMLtoken{
 
 class NIL extends ASMLtoken{
 
-    public NIL(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+ 
     public String toSring() {
         return null;
     }
@@ -91,10 +80,6 @@ class NIL extends ASMLtoken{
 
 class LPAREN extends ASMLtoken{
 
-    public LPAREN(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
     public String toSring() {
         return "(";
     }
@@ -105,10 +90,6 @@ class LPAREN extends ASMLtoken{
 }
 
 class RPAREN extends ASMLtoken{
-
-    public RPAREN(ASMLrule parent) {
-        this.parent=parent;
-    }
     
     public String toSring() {
         return ")";
@@ -121,9 +102,7 @@ class RPAREN extends ASMLtoken{
 
 class PLUS extends ASMLtoken{
 
-    public PLUS(ASMLrule parent) {
-        this.parent=parent;
-    }
+
     
     public String toSring() {
         return "+";
@@ -136,10 +115,7 @@ class PLUS extends ASMLtoken{
 
 class EQUAL extends ASMLtoken{
 
-    public EQUAL(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+
     public String toSring() {
         return "=";
     }
@@ -151,10 +127,6 @@ class EQUAL extends ASMLtoken{
 
 class FEQUAL extends ASMLtoken{
 
-    public FEQUAL(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
     public String toSring() {
         return "=.";
     }
@@ -165,10 +137,6 @@ class FEQUAL extends ASMLtoken{
 }
 
 class LE extends ASMLtoken{
-
-    public LE(ASMLrule parent) {
-        this.parent=parent;
-    }
     
     public String toSring() {
         return "<=";
@@ -181,9 +149,7 @@ class LE extends ASMLtoken{
 
 class FLE extends ASMLtoken{
 
-    public FLE(ASMLrule parent) {
-        this.parent=parent;
-    }
+
     
     public String toSring() {
         return "<=.";
@@ -196,9 +162,6 @@ class FLE extends ASMLtoken{
 
 class GE extends ASMLtoken{
 
-    public GE(ASMLrule parent) {
-        this.parent=parent;
-    }
     
     public String toSring() {
         return ">=";
@@ -210,11 +173,7 @@ class GE extends ASMLtoken{
 }
 
 class IF extends ASMLtoken{
-
-    public IF(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+  
     public String toSring() {
         return "if";
     }
@@ -225,11 +184,7 @@ class IF extends ASMLtoken{
 }
 
 class THEN extends ASMLtoken{
-
-    public THEN(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+   
     public String toSring() {
         return "then";
     }
@@ -240,11 +195,7 @@ class THEN extends ASMLtoken{
 }
 
 class ELSE extends ASMLtoken{
-
-    public ELSE(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+ 
     public String toSring() {
         return "else";
     }
@@ -255,11 +206,7 @@ class ELSE extends ASMLtoken{
 }
 
 class LET extends ASMLtoken{
-
-    public LET(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+  
     public String toSring() {
         return "let";
     }
@@ -269,11 +216,7 @@ class LET extends ASMLtoken{
     }
 }
 class IN extends ASMLtoken{
-
-    public IN(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+   
     public String toSring() {
         return "in";
     }
@@ -284,11 +227,7 @@ class IN extends ASMLtoken{
 }
 
 class DOT extends ASMLtoken{
-
-    public DOT(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+   
     public String toSring() {
         return ".";
     }
@@ -299,11 +238,7 @@ class DOT extends ASMLtoken{
 }
 
 class NEG extends ASMLtoken{
-
-    public NEG(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+   
     public String toSring() {
         return "neg";
     }
@@ -314,11 +249,7 @@ class NEG extends ASMLtoken{
 }
 
 class FNEG extends ASMLtoken{
-
-    public FNEG(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+   
     public String toSring() {
         return "fneg";
     }
@@ -329,11 +260,7 @@ class FNEG extends ASMLtoken{
 }
 
 class MEM extends ASMLtoken{
-
-    public MEM(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+   
     public String toSring() {
         return "mem";
     }
@@ -345,10 +272,6 @@ class MEM extends ASMLtoken{
 
 class FMUL extends ASMLtoken{
 
-    public FMUL(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
     public String toSring() {
         return "fmul";
     }
@@ -359,11 +282,7 @@ class FMUL extends ASMLtoken{
 }
 
 class FDIV extends ASMLtoken{
-
-    public FDIV(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+  
     public String toSring() {
         return "fdiv";
     }
@@ -374,11 +293,7 @@ class FDIV extends ASMLtoken{
 }
 
 class FSUB extends ASMLtoken{
-
-    public FSUB(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+  
     public String toSring() {
         return "fsub";
     }
@@ -389,11 +304,7 @@ class FSUB extends ASMLtoken{
 }
 
 class FADD extends ASMLtoken{
-
-    public FADD(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+ 
     public String toSring() {
         return "fadd";
     }
@@ -404,11 +315,7 @@ class FADD extends ASMLtoken{
 }
 
 class ASSIGN extends ASMLtoken{
-
-    public ASSIGN(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+   
     public String toSring() {
         return "<-";
     }
@@ -419,11 +326,7 @@ class ASSIGN extends ASMLtoken{
 }
 
 class ADD extends ASMLtoken{
-
-    public ADD(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+ 
     public String toSring() {
         return "add";
     }
@@ -434,11 +337,7 @@ class ADD extends ASMLtoken{
 }
 
 class SUB extends ASMLtoken{
-
-    public SUB(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+ 
     public String toSring() {
         return "sub";
     }
@@ -449,11 +348,7 @@ class SUB extends ASMLtoken{
 }
 
 class CALL extends ASMLtoken{
-
-    public CALL(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+   
     public String toSring() {
         return "call";
     }
@@ -464,11 +359,7 @@ class CALL extends ASMLtoken{
 }
 
 class NEW extends ASMLtoken{
-
-    public NEW(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+ 
     public String toSring() {
         return "new";
     }
@@ -479,11 +370,7 @@ class NEW extends ASMLtoken{
 }
 
 class NOP extends ASMLtoken{
-
-    public NOP(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+ 
     public String toSring() {
         return "new";
     }
@@ -494,11 +381,7 @@ class NOP extends ASMLtoken{
 }
 
 class APPCLO extends ASMLtoken{
-
-    public APPCLO(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+  
     public String toSring() {
         return "apply_closure";
     }
@@ -509,11 +392,7 @@ class APPCLO extends ASMLtoken{
 }
 
 class UNDERSC extends ASMLtoken{
-
-    public UNDERSC(ASMLrule parent) {
-        this.parent=parent;
-    }
-    
+  
     public String toSring() {
         return "_";
     }

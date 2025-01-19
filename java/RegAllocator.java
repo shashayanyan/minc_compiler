@@ -53,6 +53,7 @@ public class RegAllocator {
         registerMapping.assignReturnRegister(variableName);
     }
 
+ 
     /**
      * Gets the ARM representation for a variable (stack location or register).
      * 
@@ -63,14 +64,37 @@ public class RegAllocator {
         return registerMapping.getMapping(variableName);
     }
 
-    /**
-     * Inner class for managing variable-to-location mappings.
-     */
+    // Saves caller-saved registers before a function call
+    public void saveCallerSavedRegisters() {
+        for (int i = 0; i < NUM_ARG_REGISTERS; i++) {
+            System.out.println("STR r" + i + ", [sp, #" + currentStackOffset + "]");
+            currentStackOffset += 4;
+        }
+        System.out.println("STR r14, [sp, #" + currentStackOffset + "]");
+        currentStackOffset += 4;
+    }
+
+    // Restores caller-saved registers after a function call
+    public void restoreCallerSavedRegisters() {
+        currentStackOffset -= 4;
+        System.out.println("LDR r14, [sp, #" + currentStackOffset + "]");
+        for (int i = NUM_ARG_REGISTERS - 1; i >= 0; i--) {
+            currentStackOffset -= 4;
+            System.out.println("LDR r" + i + ", [sp, #" + currentStackOffset + "]");
+        }
+    }
+
     private static class RegisterMapping {
         private final Map<String, String> variableToLocation;
+        private int localRegisterCount = 0;
 
         public RegisterMapping() {
             this.variableToLocation = new HashMap<>();
+        }
+
+        public void assignLocalRegister(String variableName) {
+            variableToLocation.put(variableName, "r" + (4 + localRegisterCount));
+            localRegisterCount++;
         }
 
         public void assignArgumentRegister(String variableName, int argIndex) {
@@ -93,4 +117,7 @@ public class RegAllocator {
             return variableToLocation.get(variableName);
         }
     }
+
+
+
 }
