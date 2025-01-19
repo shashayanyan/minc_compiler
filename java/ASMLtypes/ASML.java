@@ -6,6 +6,22 @@ abstract class ASML{
      //hash map for immediate translation from the code text to ASML syntax
      static final private HashMap<String, String> imediateTranslation = new HashMap(); 
 
+     public void traverse(NodeProcessor processor) {
+        processor.process(this);
+
+        // If this node has children, recursively process them
+        if (this instanceof ASMLrule) {
+            ASMLrule rule = (ASMLrule) this;
+            if (rule.childrens != null) {
+                for (ASML child : rule.childrens) {
+                    if (child != null) {
+                        child.traverse(processor);
+                    }
+                }
+            }
+        }
+    }
+
      public static HashMap<String, String> getImediateTranslationHashMap(){
      // https://docs.oracle.com/cd/E19695-01/802-1947/802-1947.pdf
           imediateTranslation.put("+","ADD");
@@ -18,8 +34,15 @@ abstract class ASML{
     public abstract String translate();
 }
 
+// Functional interface for processing nodes
+@FunctionalInterface
+interface NodeProcessor {
+    void process(ASML node);
+}
+
 abstract class ASMLrule extends ASML{
      public ASML childrens[];
+     public ASML cont = null; // haed-tail style
 }
 
 abstract class ASMLtoken extends ASML{       

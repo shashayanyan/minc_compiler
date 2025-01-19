@@ -358,7 +358,7 @@ class NOP extends ASMLtoken{
     }
     @Override
     public String translate() {
-        return "new";
+        return "nop";
     }
 }
 
