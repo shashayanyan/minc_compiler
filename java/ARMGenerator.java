@@ -294,18 +294,18 @@ private void handleConditional(exp expression) {
     String endLabel = generateLabel("end");
 
     // Load the condition variable into r0
-    System.out.println("LDR r0, " + regAllocator.getARMRepresentation(conditionVar.name));
+    System.out.println("LDR r0, " + regAllocator.getARMRepresentation(conditionVar.name) + " ; load the condition variable 1");
 
     // Load the comparison value into r1
     switch (comparisonValue.childrens[0]) {
         // Immediate value
         case INT num -> {
             // Immediate value
-            System.out.println("MOV r1, #" + num.i);
+            System.out.println("MOV r1, #" + num.i + " ; load the condition value");
             }
            // Variable (identifier) 
         case IDENT comparisonVar ->{           
-        System.out.println("LDR r1, " + regAllocator.getARMRepresentation(comparisonVar.name));
+        System.out.println("LDR r1, " + regAllocator.getARMRepresentation(comparisonVar.name) + " ; load the condition variable 2");
         } 
         default -> {  
             throw new AssertionError();
@@ -313,32 +313,32 @@ private void handleConditional(exp expression) {
 
     }    
     // Emit comparison instruction
-    System.out.println("CMP r0, r1");
+    System.out.println("CMP r0, r1 ; compare the the conditions variables/value");
 
-    // Branch based on the operator
+    // Branch based on the operator (B+<cond> label)
     switch(operator){
-        case EQUAL _ -> System.out.println("BEQ " + thenLabel);
-        case GE _ -> System.out.println("BGE " + thenLabel);
-        case LE _ -> System.out.println("BLE " + thenLabel);
+        case EQUAL _ -> System.out.println("BEQ " + thenLabel + " ; branch if the zero flag is set (comaprison -> equal)");
+        case GE _ -> System.out.println("BGE " + thenLabel+ " ; branch if the negative flag and overflow flag are equal (comparison -> greater or equal)");
+        case LE _ -> System.out.println("BLE " + thenLabel+ " ; branch if the negative flag and overflow flag are different (comparison -> less or equal)");
         default -> { 
         throw new IllegalStateException("Unsupported operator in conditional: " + operator.getClass().getSimpleName());
         }
     }
 
     // Else branch
-    System.out.println("B " + elseLabel);
+    System.out.println("B " + elseLabel + " ; branch to the \"else\" label (unconditionally)");
 
     // Then branch
-    System.out.println(thenLabel + ":");
+    System.out.println(thenLabel + ": ; \"then\" label");
     processNode(thenBranch);
-    System.out.println("B " + endLabel);
+    System.out.println("B " + endLabel + " ; branch to the \"end\" label (unconditionally)");
 
     // Else branch
-    System.out.println(elseLabel + ":");
+    System.out.println(elseLabel + ": ; branch to the \"else\" label unconditionally");
     processNode(elseBranch);
 
     // End label
-    System.out.println(endLabel + ":");
+    System.out.println(endLabel + ": ; \"else\" label");
 }
 
 
