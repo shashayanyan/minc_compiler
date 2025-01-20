@@ -172,7 +172,7 @@ public class ARMGenerator {
      * @param expression The expression node.
      */
 
-     //TO COMPLETE
+        //TO COMPLETE
     private void processExpression(exp expression) {
         
         switch (expression.childrens[0]) {
@@ -275,71 +275,71 @@ public class ARMGenerator {
 
 
     /**
- * Handles conditional statements (`if-then-else`) in ASML.
- * Supports multiple forms: EQUAL, LE, and GE conditions.
- *
- * @param expression The conditional expression node.
- */
-private void handleConditional(exp expression) {
-    // Extract the components of the conditional
-    IDENT conditionVar = (IDENT) expression.childrens[1];        // Condition variable
-    ASMLtoken operator = (ASMLtoken) expression.childrens[2];    // Operator (EQUAL, LE, GE)
-    ident_or_imm comparisonValue = (ident_or_imm) expression.childrens[3]; // Comparison value
-    asmt thenBranch = (asmt) expression.childrens[5];            // Then branch
-    asmt elseBranch = (asmt) expression.childrens[7];            // Else branch
+     * Handles conditional statements (`if-then-else`) in ASML.
+     * Supports multiple forms: EQUAL, LE, and GE conditions.
+     *
+     * @param expression The conditional expression node.
+     */
+    private void handleConditional(exp expression) {
+        // Extract the components of the conditional
+        IDENT conditionVar = (IDENT) expression.childrens[1];        // Condition variable
+        ASMLtoken operator = (ASMLtoken) expression.childrens[2];    // Operator (EQUAL, LE, GE)
+        ident_or_imm comparisonValue = (ident_or_imm) expression.childrens[3]; // Comparison value
+        asmt thenBranch = (asmt) expression.childrens[5];            // Then branch
+        asmt elseBranch = (asmt) expression.childrens[7];            // Else branch
 
-    // Generate unique labels for the branches
-    String thenLabel = generateLabel("then");
-    String elseLabel = generateLabel("else");
-    String endLabel = generateLabel("end");
+        // Generate unique labels for the branches
+        String thenLabel = generateLabel("then");
+        String elseLabel = generateLabel("else");
+        String endLabel = generateLabel("end");
 
-    // Load the condition variable into r0
-    System.out.println("LDR r0, " + regAllocator.getARMRepresentation(conditionVar.name) + " ; load the condition variable 1");
+        // Load the condition variable into r0
+        System.out.println("LDR r0, " + regAllocator.getARMRepresentation(conditionVar.name) + " ; load the condition variable 1");
 
-    // Load the comparison value into r1
-    switch (comparisonValue.childrens[0]) {
-        // Immediate value
-        case INT num -> {
+        // Load the comparison value into r1
+        switch (comparisonValue.childrens[0]) {
             // Immediate value
-            System.out.println("MOV r1, #" + num.i + " ; load the condition value");
+            case INT num -> {
+                // Immediate value
+                System.out.println("MOV r1, #" + num.i + " ; load the condition value");
+                }
+                // Variable (identifier) 
+            case IDENT comparisonVar ->{           
+            System.out.println("LDR r1, " + regAllocator.getARMRepresentation(comparisonVar.name) + " ; load the condition variable 2");
+            } 
+            default -> {  
+                throw new AssertionError();
             }
-           // Variable (identifier) 
-        case IDENT comparisonVar ->{           
-        System.out.println("LDR r1, " + regAllocator.getARMRepresentation(comparisonVar.name) + " ; load the condition variable 2");
-        } 
-        default -> {  
-            throw new AssertionError();
+
+        }    
+        // Emit comparison instruction
+        System.out.println("CMP r0, r1 ; compare the the conditions variables/value");
+
+        // Branch based on the operator (B+<cond> label)
+        switch(operator){
+            case EQUAL _ -> System.out.println("BEQ " + thenLabel + " ; branch if the zero flag is set (comaprison -> equal)");
+            case GE _ -> System.out.println("BGE " + thenLabel+ " ; branch if the negative flag and overflow flag are equal (comparison -> greater or equal)");
+            case LE _ -> System.out.println("BLE " + thenLabel+ " ; branch if the negative flag and overflow flag are different (comparison -> less or equal)");
+            default -> { 
+            throw new IllegalStateException("Unsupported operator in conditional: " + operator.getClass().getSimpleName());
+            }
         }
 
-    }    
-    // Emit comparison instruction
-    System.out.println("CMP r0, r1 ; compare the the conditions variables/value");
+        // Else branch
+        System.out.println("B " + elseLabel + " ; branch to the \"else\" label (unconditionally)");
 
-    // Branch based on the operator (B+<cond> label)
-    switch(operator){
-        case EQUAL _ -> System.out.println("BEQ " + thenLabel + " ; branch if the zero flag is set (comaprison -> equal)");
-        case GE _ -> System.out.println("BGE " + thenLabel+ " ; branch if the negative flag and overflow flag are equal (comparison -> greater or equal)");
-        case LE _ -> System.out.println("BLE " + thenLabel+ " ; branch if the negative flag and overflow flag are different (comparison -> less or equal)");
-        default -> { 
-        throw new IllegalStateException("Unsupported operator in conditional: " + operator.getClass().getSimpleName());
-        }
+        // Then branch
+        System.out.println(thenLabel + ": ; \"then\" label");
+        processNode(thenBranch);
+        System.out.println("B " + endLabel + " ; branch to the \"end\" label (unconditionally)");
+
+        // Else branch
+        System.out.println(elseLabel + ": ; branch to the \"else\" label unconditionally");
+        processNode(elseBranch);
+
+        // End label
+        System.out.println(endLabel + ": ; \"else\" label");
     }
-
-    // Else branch
-    System.out.println("B " + elseLabel + " ; branch to the \"else\" label (unconditionally)");
-
-    // Then branch
-    System.out.println(thenLabel + ": ; \"then\" label");
-    processNode(thenBranch);
-    System.out.println("B " + endLabel + " ; branch to the \"end\" label (unconditionally)");
-
-    // Else branch
-    System.out.println(elseLabel + ": ; branch to the \"else\" label unconditionally");
-    processNode(elseBranch);
-
-    // End label
-    System.out.println(endLabel + ": ; \"else\" label");
-}
 
 
     /**
@@ -354,12 +354,27 @@ private void handleConditional(exp expression) {
         // Save caller-saved registers
         regAllocator.saveCallerSavedRegisters();
 
-        // Load arguments into r0-r3
+        
+        // Load arguments into r0-r3 
         formal_args arglist = args;
-        for (int i = 0; arglist.childrens.length==2; i++) {
+        int i = 0;
+        while(arglist.childrens.length==2) {
             IDENT arg = (IDENT) arglist.childrens[0];
-            System.out.println("LDR r" + i + ", " + regAllocator.getARMRepresentation(arg.name));
+            if(i<=3){
+                System.out.println("LDR r" + i + ", " + regAllocator.getARMRepresentation(arg.name));
+            }else{
+                throw new IllegalArgumentException("Function arguments exceed four registers.");
+            }
             arglist=(formal_args) arglist.childrens[1];
+            i++;
+            
+        }
+        if (arglist.childrens[0] instanceof IDENT arg){
+            if(i<=3){
+                System.out.println("LDR r" + i + ", " + regAllocator.getARMRepresentation(arg.name));
+            }else{
+                throw new IllegalArgumentException("Function arguments exceed four registers.");
+            }
         }
 
         // Call the function
