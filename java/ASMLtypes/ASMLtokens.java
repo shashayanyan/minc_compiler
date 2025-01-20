@@ -347,6 +347,29 @@ class SUB extends ASMLtoken{
     }
 }
 
+
+class MUL extends ASMLtoken{
+ 
+    public String toSring() {
+        return "mul";
+    }
+    @Override
+    public String translate() {
+        return "MUL";
+    }
+}
+
+class DIV extends ASMLtoken{
+ 
+    public String toSring() {
+        return "div";
+    }
+    @Override
+    public String translate() {
+        return "SDIV";
+    }
+}
+
 class CALL extends ASMLtoken{
    
     public String toSring() {

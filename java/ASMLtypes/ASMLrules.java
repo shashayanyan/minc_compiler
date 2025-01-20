@@ -275,6 +275,22 @@ class exp extends ASMLrule{
         childrens[2]=c;
     }
 
+    public exp(MUL a, IDENT b, ident_or_imm c) {
+        
+        this.childrens = new ASML[3];
+        childrens[0]=a;
+        childrens[1]=b;
+        childrens[2]=c;
+    }
+
+    public exp(DIV a, IDENT b, ident_or_imm c) {
+        
+        this.childrens = new ASML[3];
+        childrens[0]=a;
+        childrens[1]=b;
+        childrens[2]=c;
+    }
+
     public exp(MEM a, LPAREN b, IDENT c, PLUS d, ident_or_imm e, RPAREN f) {
         
         this.childrens = new ASML[6];
@@ -390,12 +406,18 @@ class exp extends ASMLrule{
 
 class ident_or_imm extends ASMLrule{
 
-    public ident_or_imm( INT a) {
+    public ident_or_imm(INT a) {
         
         this.childrens = new ASML[1];
         childrens[0]=a;
     }
     
+    public ident_or_imm(IDENT a) {
+        
+        this.childrens = new ASML[1];
+        childrens[0]=a;
+    }
+
     @Override
     public String translate() {
         return childrens[0].translate();

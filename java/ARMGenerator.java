@@ -1,7 +1,3 @@
-import java.util.ArrayList;
-import java.util.List;
-
-
 /**
  * ARMGenerator generates ARM assembly code from an ASML program.
  * Covers all constructs defined in ASMLrules.java.
@@ -69,7 +65,7 @@ public class ARMGenerator {
             processExpression(expression);
 
             // Store the result in the variable's location
-            System.out.println("STR r0, " + regAllocator.getARMRepresentation(variable.name));
+            System.out.println("STR r0, " + regAllocator.getARMRepresentation(variable.name) + " ; Storing the result ");
 
             // Process the next statement (childrens[5])
             if (statement.childrens[5] != null) {
@@ -178,23 +174,31 @@ public class ARMGenerator {
 
      //TO COMPLETE
     private void processExpression(exp expression) {
-        if (expression.childrens[0] instanceof NOP) {
-            // No operation
-            System.out.println("NOP");
-        } else if (expression.childrens[0] instanceof NEW) {
-            handleHeapAllocation(expression);
-        } else if (expression.childrens[0] instanceof ADD) {
-            handleBinaryOperation("ADD", expression);
-        } else if (expression.childrens[0] instanceof SUB) {
-            handleBinaryOperation("SUB", expression);
-        } else if (expression.childrens[0] instanceof MEM) {
-            handleMemoryAccess(expression);
-        } else if (expression.childrens[0] instanceof IF) {
-            handleConditional(expression);
-        } else if (expression.childrens[0] instanceof CALL) {
-            handleFunctionCall(expression);
+        
+        switch (expression.childrens[0]) {
+            case NOP _ -> System.out.println("NOP\n");
+            case LPAREN _ -> processExpression((exp)expression.childrens[1]);
+            case INT num -> System.out.println("MOV r0, #" + num.i + " ; Return an integer");
+            case IDENT id ->  System.out.println("MOV r0, " + regAllocator.getARMRepresentation(id.name) + " ; return a variable");
+            case LABEL lbl -> System.out.println("MOV r0, " + regAllocator.getARMRepresentation(lbl.name) + " ; return a label");
+            case NEG _ -> {
+                IDENT id = (IDENT) expression.childrens[1];
+                System.out.println("MVN r0, "+ regAllocator.getARMRepresentation(id.name) + " ; return a negated variable");
+            }
+            case NEW _ -> handleHeapAllocation(expression);
+            case ADD _ -> handleBinaryOperation("ADD", expression);
+            case SUB _ -> handleBinaryOperation("SUB", expression);
+            case MUL _ -> handleBinaryOperation("MUL", expression);
+            case DIV _ -> handleBinaryOperation("SDIV", expression);
+            case MEM _ ->  handleMemoryAccess(expression);
+            case IF _ -> handleConditional(expression);
+            case CALL _ -> handleFunctionCall(expression);
+            default -> {  
+                throw new AssertionError();
+            }
         }
     }
+
 
     /**
      * Handles binary operations (e.g., ADD, SUB).
@@ -204,27 +208,37 @@ public class ARMGenerator {
      */
     private void handleBinaryOperation(String operation, exp expression) {
         IDENT operand1 = (IDENT) expression.childrens[1];
-        IDENT operand2 = (IDENT) expression.childrens[2];
+        ident_or_imm operand2 = (ident_or_imm) expression.childrens[2];
 
-        // Load operands into registers (becaus eof spill)
-        System.out.println("LDR r0, " + regAllocator.getARMRepresentation(operand1.name));
-        System.out.println("LDR r1, " + regAllocator.getARMRepresentation(operand2.name));
+        // Load operands into registers (because of spill)
+        System.out.println("LDR r0, " + regAllocator.getARMRepresentation(operand1.name) + " ; load the first operand");
 
-        // Perform the operation
-        System.out.println(operation + " r0, r1, r0");
+        //The second operand is either an integer or a variable
+        switch (operand2.childrens[0]) {
+            // If it's an integer we perform the operation immedatly
+            case INT num -> System.out.println(operation + " r0, #" + num.i + ", r0 ; Binary operation on the variable with an integer");
+            //if it's a vairable we load it from stack
+            case IDENT id ->{
+                System.out.println("LDR r1, " + regAllocator.getARMRepresentation(id.name) + " ; load the second operand");
+                // then we perform the operation
+                System.out.println(operation + " r0, r1, r0 ; Binary operation on the two variables");
+            } 
+            default -> {  
+                throw new AssertionError();
+            }
+        }        
     }
 
     /**
      * Handles heap allocation (`new` operator).
      *
-     * @param expression The expression node representing a `new` varaible or integer
+     * @param expression The expression node representing a `new` array
      */
 
     //do tommorrow
     private void handleHeapAllocation(exp expression) {
         IDENT variable = (IDENT) expression.childrens[1];
-        int size = Integer.parseInt(expression.childrens[2].translate());
-
+        int size = ((INT)expression.childrens[2]).i;
         // Allocate space on the heap
         regAllocator.allocateLocalVariable(variable.name);
         System.out.println("MOV r0, #" + size + " ; Request " + size + " bytes");
@@ -243,19 +257,19 @@ public class ARMGenerator {
             IDENT base = (IDENT) expression.childrens[2];
             IDENT offset = (IDENT) expression.childrens[4];
 
-            System.out.println("LDR r0, " + regAllocator.getARMRepresentation(base.name));
-            System.out.println("LDR r1, " + regAllocator.getARMRepresentation(offset.name));
-            System.out.println("LDR r0, [r0, r1]");
+            System.out.println("LDR r0, " + regAllocator.getARMRepresentation(base.name) + " ; load base");
+            System.out.println("LDR r1, " + regAllocator.getARMRepresentation(offset.name) + " ; load offset");
+            System.out.println("LDR r0, [r0, r1] ; load what's at base + offset");
         } else if (expression.childrens.length == 8) {
             // Write to memory: mem(x + y) <- z
             IDENT base = (IDENT) expression.childrens[2];
             IDENT offset = (IDENT) expression.childrens[4];
             IDENT value = (IDENT) expression.childrens[7];
 
-            System.out.println("LDR r0, " + regAllocator.getARMRepresentation(base.name));
-            System.out.println("LDR r1, " + regAllocator.getARMRepresentation(offset.name));
-            System.out.println("LDR r2, " + regAllocator.getARMRepresentation(value.name));
-            System.out.println("STR r2, [r0, r1]");
+            System.out.println("LDR r0, " + regAllocator.getARMRepresentation(base.name) + " ; load base");
+            System.out.println("LDR r1, " + regAllocator.getARMRepresentation(offset.name) + " ; load offset");
+            System.out.println("LDR r2, " + regAllocator.getARMRepresentation(value.name) + " ; load value to store");
+            System.out.println("STR r2, [r0, r1] ; store value in base + offset");
         }
     }
 
@@ -283,28 +297,32 @@ private void handleConditional(exp expression) {
     System.out.println("LDR r0, " + regAllocator.getARMRepresentation(conditionVar.name));
 
     // Load the comparison value into r1
-    if (comparisonValue.childrens[0] instanceof INT) {
+    switch (comparisonValue.childrens[0]) {
         // Immediate value
-        int immediateValue = Integer.parseInt(comparisonValue.translate());
-        System.out.println("MOV r1, #" + immediateValue);
-    } else {
-        // Variable (identifier)
-        IDENT comparisonVar = (IDENT) comparisonValue.childrens[0];
+        case INT num -> {
+            // Immediate value
+            System.out.println("MOV r1, #" + num.i);
+            }
+           // Variable (identifier) 
+        case IDENT comparisonVar ->{           
         System.out.println("LDR r1, " + regAllocator.getARMRepresentation(comparisonVar.name));
-    }
+        } 
+        default -> {  
+            throw new AssertionError();
+        }
 
+    }    
     // Emit comparison instruction
     System.out.println("CMP r0, r1");
 
     // Branch based on the operator
-    if (operator instanceof EQUAL) {
-        System.out.println("BEQ " + thenLabel);
-    } else if (operator instanceof GE) {
-        System.out.println("BGE " + thenLabel);
-    } else if (operator instanceof LE) {
-        System.out.println("BLE " + thenLabel);
-    } else {
+    switch(operator){
+        case EQUAL _ -> System.out.println("BEQ " + thenLabel);
+        case GE _ -> System.out.println("BGE " + thenLabel);
+        case LE _ -> System.out.println("BLE " + thenLabel);
+        default -> { 
         throw new IllegalStateException("Unsupported operator in conditional: " + operator.getClass().getSimpleName());
+        }
     }
 
     // Else branch
