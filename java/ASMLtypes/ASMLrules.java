@@ -5,13 +5,6 @@ class topLevel extends ASMLrule{
         this.childrens = new fundefs[1];
         childrens[0]=initialdefs;
     }
-
-    @Override
-    public String translate() {
-        return childrens[0].translate();
-    }
-
-
 }
 
 class fundefs extends ASMLrule{
@@ -45,80 +38,35 @@ class fundefs extends ASMLrule{
         childrens[3]=d;
     }
 
-    @Override
-    public String translate() {
-        switch (childrens.length) {
-            case 4:
-                return childrens[3].translate();
-
-            case 5:
-            return "mov "+childrens[1].translate()+" ,"+childrens[3].translate()+'\n'+childrens[4].translate();
-            case 6:    
-            //TODO not finished
-            return 
-            "mov "+childrens[1].translate()+", %i7"+'\n'
-            +childrens[5].translate();
-                
-            default:
-                throw new AssertionError();
-        }
-    }
 }
 
 
 //DONE ?
 class formal_args extends ASMLrule{
-
-    static int argId=0;
-    //can't reset it at the beginnig
-    static String ret="";
-    String retFinal;
   
     public formal_args( IDENT a, formal_args b) {
         
         this.childrens = new ASML[2];
         childrens[0]=a;
         childrens[1]=b;
-        ret+="mov %i"+argId+", "+a.translate()+'\n';   
-        argId++;
-        if (argId>5){//maybe four registers only
-            //need to find a solution
-            System.out.println("too many argument for the argument registers");
-        }
-        ret+= b.translate();
     }
 
     public formal_args(IDENT a) {
         
         this.childrens = new ASML[1];
         childrens[0]=a;
-
-        ret+="mov %i"+argId+", "+a.translate()+'\n';
-        argId=0;
-        retFinal=ret;
-        ret="";
     }
 
     public formal_args(NIL a) {
         
         this.childrens = new ASML[1];
         childrens[0]=a;
-
-        argId=0;
-        retFinal=ret;
-        ret="";
-    }
-
-    @Override
-    public String translate() {
-        return retFinal;
     }
 }
 
 
 class asmt extends ASMLrule{
 
-    String ret;
   
     public asmt( LPAREN a, asmt b, RPAREN c) {
         
@@ -126,8 +74,6 @@ class asmt extends ASMLrule{
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
-        //TODO verify if this works
-        ret=b.translate();
     }
 
     public asmt( LET a, IDENT b, EQUAL c, exp d, IN e, asmt f) {
@@ -139,38 +85,22 @@ class asmt extends ASMLrule{
         childrens[3]=d;
         childrens[4]=e;
         childrens[5]=f;
-        //TODO verify if this works
-        ret= d.translate()+", "+b.translate()+'\n'+f.translate();
     }
 
     public asmt( exp a) {
         
         this.childrens = new ASML[1];
         childrens[0]=a;
-        ret=a.translate();
     }
 
-
-    @Override 
-    public String translate() {
-        return ret;
-    }
 }
 
 class exp extends ASMLrule{
-
-    static int argId=0;
-    static String ret ="";
-    String retFinal;
   
     public exp( NOP a) {
         
         this.childrens = new ASML[1];
         childrens[0]=a;
-        ret+="NOP \n";
-        retFinal=ret;
-        ret="";
-        argId=0;
     }
 
     public exp(LPAREN a, exp b, RPAREN c) {
@@ -179,31 +109,24 @@ class exp extends ASMLrule{
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
-        ret+=b.translate();
     }
 
     public exp(INT a) {
         
         this.childrens = new ASML[1];
         childrens[0]=a;
-        ret+=a.translate();
-        argId++;
     }
 
     public exp(IDENT a) {
         
         this.childrens = new ASML[1];
         childrens[0]=a;
-        ret+=a.translate();
-        argId++;
     }
 
     public exp(LABEL a) {
         
         this.childrens = new ASML[1];
         childrens[0]=a;
-        ret+=a.translate();
-        argId++;
     }
 
     public exp(NEG a, IDENT b) {
@@ -395,11 +318,6 @@ class exp extends ASMLrule{
         childrens[1]=b;
         childrens[2]=c;
     }
-
-    @Override
-    public String translate() {
-        return null;
-    }
 }
 
 
@@ -418,9 +336,5 @@ class ident_or_imm extends ASMLrule{
         childrens[0]=a;
     }
 
-    @Override
-    public String translate() {
-        return childrens[0].translate();
-    }
 }
 

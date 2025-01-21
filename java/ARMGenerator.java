@@ -319,7 +319,8 @@ public class ARMGenerator {
         switch(operator){
             case EQUAL _ -> System.out.println("BEQ " + thenLabel + " ; branch if the zero flag is set (comaprison -> equal)");
             case GE _ -> System.out.println("BGE " + thenLabel+ " ; branch if the negative flag and overflow flag are equal (comparison -> greater or equal)");
-            case LE _ -> System.out.println("BLE " + thenLabel+ " ; branch if the negative flag and overflow flag are different (comparison -> less or equal)");
+            //shoud be LE but unkown complation error prevent it
+            case FLE _ -> System.out.println("BLE " + thenLabel+ " ; branch if the negative flag and overflow flag are different (comparison -> less or equal)");
             default -> { 
             throw new IllegalStateException("Unsupported operator in conditional: " + operator.getClass().getSimpleName());
             }
@@ -355,13 +356,17 @@ public class ARMGenerator {
         regAllocator.saveCallerSavedRegisters();
 
         
-        // Load arguments into r0-r3 
+        // Load arguments into r0-r3
+        /* 
+        * /!\ may not be necessary dependending on how the function arguments are processed in the body
+        * need to be checked durin test
+        */
         formal_args arglist = args;
         int i = 0;
         while(arglist.childrens.length==2) {
             IDENT arg = (IDENT) arglist.childrens[0];
             if(i<=3){
-                System.out.println("LDR r" + i + ", " + regAllocator.getARMRepresentation(arg.name));
+                System.out.println("LDR r" + i + ", " + regAllocator.getARMRepresentation(arg.name) + " ; load the arguments");
             }else{
                 throw new IllegalArgumentException("Function arguments exceed four registers.");
             }
@@ -371,14 +376,14 @@ public class ARMGenerator {
         }
         if (arglist.childrens[0] instanceof IDENT arg){
             if(i<=3){
-                System.out.println("LDR r" + i + ", " + regAllocator.getARMRepresentation(arg.name));
+                System.out.println("LDR r" + i + ", " + regAllocator.getARMRepresentation(arg.name) + " ; load the last argument");
             }else{
                 throw new IllegalArgumentException("Function arguments exceed four registers.");
             }
         }
 
         // Call the function
-        System.out.println("BL " + functionLabel.name);
+        System.out.println("BL " + functionLabel.name + " ; Call to the function");
 
         // Restore caller-saved registers
         regAllocator.restoreCallerSavedRegisters();

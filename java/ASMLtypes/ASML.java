@@ -1,5 +1,5 @@
 
-abstract class ASML{
+public abstract class ASML{
 
 
      // Generic traversal method
@@ -22,9 +22,7 @@ abstract class ASML{
       interface NodeProcessor {
           void process(ASML node);
       }
-      
- 
-    public abstract String translate();
+
 }
 
 abstract class ASMLrule extends ASML{
