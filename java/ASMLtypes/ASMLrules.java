@@ -2,7 +2,6 @@
 class topLevel extends ASMLrule{
 
     public topLevel(fundefs initialdefs) {
-        this.parent = null;
         this.childrens = new fundefs[1];
         childrens[0]=initialdefs;
         this.cont = null; // self-sufficient program
@@ -18,8 +17,7 @@ class topLevel extends ASMLrule{
 
 class fundefs extends ASMLrule{
   
-    public fundefs(ASMLrule parent, LET a, LABEL b, formal_args c, EQUAL d, asmt e, fundefs f) { // normal function definitions
-        this.parent = parent;
+    public fundefs(LET a, LABEL b, formal_args c, EQUAL d, asmt e, fundefs f) {
         this.childrens = new ASML[6];
         childrens[0]=a;
         childrens[1]=b;
@@ -30,8 +28,7 @@ class fundefs extends ASMLrule{
         this.cont = f;
     }
 
-    public fundefs(ASMLrule parent, LET a, LABEL b, EQUAL c, FLOAT d, fundefs e) { // floats, not going to be used now
-        this.parent = parent;
+    public fundefs(LET a, LABEL b, EQUAL c, FLOAT d, fundefs e) {
         this.childrens = new ASML[5];
         childrens[0]=a;
         childrens[1]=b;
@@ -41,8 +38,9 @@ class fundefs extends ASMLrule{
         this.cont = e;
     }
 
-    public fundefs(ASMLrule parent, LET a, UNDERSC b,EQUAL c, asmt d) { // the main function and the starting point of execution and the last fundef to be read
-        this.parent = parent;
+    //the return value of the function is uniportant in this case
+    public fundefs(LET a, UNDERSC b,EQUAL c, asmt d) {
+        
         this.childrens = new ASML[4];
         childrens[0]=a;
         childrens[1]=b;
@@ -53,206 +51,252 @@ class fundefs extends ASMLrule{
 
     @Override
     public String translate() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        switch (childrens.length) {
+            case 4:
+                return childrens[3].translate();
+
+            case 5:
+            return "mov "+childrens[1].translate()+" ,"+childrens[3].translate()+'\n'+childrens[4].translate();
+            case 6:    
+            //TODO not finished
+            return 
+            "mov "+childrens[1].translate()+", %i7"+'\n'
+            +childrens[5].translate();
+                
+            default:
+                throw new AssertionError();
+        }
     }
 }
 
+
+//DONE ?
 class formal_args extends ASMLrule{
+
+    static int argId=0;
+    //can't reset it at the beginnig
+    static String ret="";
+    String retFinal;
   
-    public formal_args(ASMLrule parent, IDENT a, formal_args b) { // a list with a head-tail style
-        this.parent = parent;
+    public formal_args( IDENT a, formal_args b) {
+        
         this.childrens = new ASML[2];
         childrens[0]=a;
         childrens[1]=b;
-        this.cont = b;
+        ret+="mov %i"+argId+", "+a.translate()+'\n';   
+        argId++;
+        if (argId>5){//maybe four registers only
+            //need to find a solution
+            System.out.println("too many argument for the argument registers");
+        }
+        ret+= b.translate();
     }
 
-    public formal_args(ASMLrule parent, IDENT a) { // non-empty arg list element
-        this.parent = parent;
+    public formal_args(IDENT a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
-        this.cont = null;
+
+        ret+="mov %i"+argId+", "+a.translate()+'\n';
+        argId=0;
+        retFinal=ret;
+        ret="";
     }
 
-    public formal_args(ASMLrule parent, NIL a) { // end of the arg list || empty arg list
-        this.parent = parent;
+    public formal_args(NIL a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
-        this.cont = null;
-    }
 
-    // function to recursively create the args list for a function
-    // called with an empty list to use properly
-    public List<IDENT> args_list(List<IDENT> args){
-        int children_count = this.childrens.size();
-        if (children_count == 1) {
-            if (this.childrens[0] instanceof NIL){
-                return args; // end of list 
-            }
-        }
-        IDENT arg = (IDENT) this.childrens[0];
-        args.add(arg);
-        if (children_count == 1){
-            return args;
-        } else {
-            formal_args tail = (formal_args) this.childrens[1];
-            return tail.args_list(args);
-        }
-
-        return null;
+        argId=0;
+        retFinal=ret;
+        ret="";
     }
 
     @Override
     public String translate() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return retFinal;
     }
 }
 
-class asmt extends ASMLrule{ // a.k.a asml instructions 
+
+class asmt extends ASMLrule{
+
+    String ret;
   
-    public asmt(ASMLrule parent, LPAREN a, asmt b, RPAREN c) { // ( asmt )
-        this.parent = parent;
+    public asmt( LPAREN a, asmt b, RPAREN c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
-        this.cont = null;
-
+        //TODO verify if this works
+        ret=b.translate();
     }
 
-    public asmt(ASMLrule parent, LET a, IDENT b, EQUAL c, exp d, IN e, asmt f) { // let id:b = exp:d in asmt:f
-        this.parent = parent;
+    public asmt( LET a, IDENT b, EQUAL c, exp d, IN e, asmt f) {
+        
         this.childrens = new ASML[5];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
         childrens[3]=d;
-        childrens[4]=f;
-        this.cont = f;
+        childrens[4]=e;
+        childrens[5]=f;
+        //TODO verify if this works
+        ret= d.translate()+", "+b.translate()+'\n'+f.translate();
     }
 
-    public asmt(ASMLrule parent, exp a) { // exp:a
-        this.parent = parent;
+    public asmt( exp a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
-        this.cont = null;
+        ret=a.translate();
     }
 
 
-    @Override
+    @Override 
     public String translate() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return ret;
     }
 }
 
 class exp extends ASMLrule{
+
+    static int argId=0;
+    static String ret ="";
+    String retFinal;
   
-    public exp(ASMLrule parent, NOP a) {
-        this.parent = parent;
+    public exp( NOP a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
-        this.cont = null;
+        ret+="NOP \n";
+        retFinal=ret;
+        ret="";
+        argId=0;
     }
 
-    public exp(fundefs parent, LPAREN a, exp b, RPAREN c) { // ( exp )
-        this.parent = parent;
+    public exp(LPAREN a, exp b, RPAREN c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
-        this.cont = null;
+        ret+=b.translate();
     }
 
-    public exp(fundefs parent, INT a) { // immediate
-        this.parent = parent;
+    public exp(INT a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
-        this.cont = null;
+        ret+=a.translate();
+        argId++;
     }
 
-    public exp(fundefs parent, IDENT a) { // variable
-        this.parent = parent;
+    public exp(IDENT a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
+        ret+=a.translate();
+        argId++;
     }
 
-    public exp(fundefs parent, LABEL a) { // function label
-        this.parent = parent;
+    public exp(LABEL a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
+        ret+=a.translate();
+        argId++;
     }
 
-    public exp(fundefs parent, NEG a, IDENT b) {
-        this.parent = parent;
+    public exp(NEG a, IDENT b) {
+        
         this.childrens = new ASML[2];
         childrens[0]=a;
         childrens[1]=b;
     }
 
-    public exp(fundefs parent, FNEG a, IDENT b) {
-        this.parent = parent;
+    public exp(FNEG a, IDENT b) {
+        
         this.childrens = new ASML[2];
         childrens[0]=a;
         childrens[1]=b;
     }
 
-    public exp(fundefs parent, FADD a, IDENT b, IDENT c) {
-        this.parent = parent;
+    public exp(FADD a, IDENT b, IDENT c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
     }
 
-    public exp(fundefs parent, FSUB a, IDENT b, IDENT c) {
-        this.parent = parent;
+    public exp(FSUB a, IDENT b, IDENT c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
     }
 
-    public exp(fundefs parent, FMUL a, IDENT b, IDENT c) {
-        this.parent = parent;
+    public exp(FMUL a, IDENT b, IDENT c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
     }
 
-    public exp(fundefs parent, FDIV a, IDENT b, IDENT c) {
-        this.parent = parent;
+    public exp(FDIV a, IDENT b, IDENT c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
     }
 
-    public exp(fundefs parent, NEW a, ident_or_imm b) { // new,  for allocation in number of bytes
-        this.parent = parent;
+    public exp(NEW a, ident_or_imm b) {
+        
         this.childrens = new ASML[2];
         childrens[0]=a;
         childrens[1]=b;
     }
 
-    public exp(fundefs parent, ADD a, IDENT b, ident_or_imm c) {
-        this.parent = parent;
+    public exp(ADD a, IDENT b, ident_or_imm c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
     }
 
-    public exp(fundefs parent, SUB a, IDENT b, ident_or_imm c) {
-        this.parent = parent;
+    public exp(SUB a, IDENT b, ident_or_imm c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
     }
 
-    public exp(fundefs parent, MEM a, LPAREN b, IDENT c, PLUS d, ident_or_imm e, RPAREN f) { // mem(id:c + idorimm:e), for memory access
-        this.parent = parent;
+    public exp(MUL a, IDENT b, ident_or_imm c) {
+        
+        this.childrens = new ASML[3];
+        childrens[0]=a;
+        childrens[1]=b;
+        childrens[2]=c;
+    }
+
+    public exp(DIV a, IDENT b, ident_or_imm c) {
+        
+        this.childrens = new ASML[3];
+        childrens[0]=a;
+        childrens[1]=b;
+        childrens[2]=c;
+    }
+
+    public exp(MEM a, LPAREN b, IDENT c, PLUS d, ident_or_imm e, RPAREN f) {
+        
         this.childrens = new ASML[6];
         childrens[0]=a;
         childrens[1]=b;
@@ -262,8 +306,8 @@ class exp extends ASMLrule{
         childrens[5]=f;
     }
 
-    public exp(fundefs parent, MEM a, LPAREN b, IDENT c, PLUS d, ident_or_imm e, RPAREN f, ASSIGN g, IDENT h) { // mem(id:c + idorimm:e) <- id:h, for memory assign
-        this.parent = parent;
+    public exp(MEM a, LPAREN b, IDENT c, PLUS d, ident_or_imm e, RPAREN f, ASSIGN g, IDENT h) {
+        
         this.childrens = new ASML[8];
         childrens[0]=a;
         childrens[1]=b;
@@ -275,8 +319,8 @@ class exp extends ASMLrule{
         childrens[7]=h;
     }
 
-    public exp(fundefs parent, IF a, IDENT b, EQUAL c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
-        this.parent = parent;
+    public exp(IF a, IDENT b, EQUAL c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
+        
         this.childrens = new ASML[8];
         childrens[0]=a;
         childrens[1]=b;
@@ -289,8 +333,8 @@ class exp extends ASMLrule{
         this.cont = f.cont;
     }
 
-    public exp(fundefs parent, IF a, IDENT b, LE c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
-        this.parent = parent;
+    public exp(IF a, IDENT b, LE c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
+        
         this.childrens = new ASML[8];
         childrens[0]=a;
         childrens[1]=b;
@@ -303,8 +347,8 @@ class exp extends ASMLrule{
         this.cont = f.cont;
     }
 
-    public exp(fundefs parent, IF a, IDENT b, GE c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
-        this.parent = parent;
+    public exp(IF a, IDENT b, GE c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
+        
         this.childrens = new ASML[8];
         childrens[0]=a;
         childrens[1]=b;
@@ -317,8 +361,8 @@ class exp extends ASMLrule{
         this.cont = f.cont
     }
 
-    public exp(fundefs parent, IF a, IDENT b, FEQUAL c, IDENT d, THEN e, asmt f, ELSE g, asmt h) {
-        this.parent = parent;
+    public exp(IF a, IDENT b, FEQUAL c, IDENT d, THEN e, asmt f, ELSE g, asmt h) {
+        
         this.childrens = new ASML[8];
         childrens[0]=a;
         childrens[1]=b;
@@ -331,8 +375,8 @@ class exp extends ASMLrule{
         this.cont = f.cont;
     }
 
-    public exp(fundefs parent, IF a, IDENT b, FLE c, IDENT d, THEN e, asmt f, ELSE g, asmt h) {
-        this.parent = parent;
+    public exp(IF a, IDENT b, FLE c, IDENT d, THEN e, asmt f, ELSE g, asmt h) {
+        
         this.childrens = new ASML[8];
         childrens[0]=a;
         childrens[1]=b;
@@ -345,16 +389,16 @@ class exp extends ASMLrule{
         this.cont = f.cont; // a concating of cont method for if-statement?
     }
     
-    public exp(fundefs parent, CALL a, LABEL b, formal_args c) { // Call label:b with arguments
-        this.parent = parent;
+    public exp(CALL a, LABEL b, formal_args c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
     }
     // TODO vérifier si c'est bien APPCLO
-    public exp(fundefs parent, APPCLO a, IDENT b, formal_args c) {
-        this.parent = parent;
+    public exp(APPCLO a, IDENT b, formal_args c) {
+        
         this.childrens = new ASML[3];
         childrens[0]=a;
         childrens[1]=b;
@@ -363,7 +407,7 @@ class exp extends ASMLrule{
 
     @Override
     public String translate() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return null;
     }
 }
 
@@ -371,12 +415,18 @@ class exp extends ASMLrule{
 
 class ident_or_imm extends ASMLrule{
 
-    public ident_or_imm(ASMLrule parent, INT a) {
-        this.parent = parent;
+    public ident_or_imm(INT a) {
+        
         this.childrens = new ASML[1];
         childrens[0]=a;
     }
     
+    public ident_or_imm(IDENT a) {
+        
+        this.childrens = new ASML[1];
+        childrens[0]=a;
+    }
+
     @Override
     public String translate() {
         return childrens[0].translate();
