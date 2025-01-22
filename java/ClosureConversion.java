@@ -29,59 +29,77 @@ public class ClosureConversion implements ObjVisitor<Exp> {
         return newParams;
     }
 
-    public Set<Id> freeVars(Exp e, List<Id> params) { // a function has a free variable if it is not in the parameters
+    public Set<Id> freeVars(Exp e, List<Id> params) {
         if (e instanceof Var) {
             Var v = (Var) e;
+            // If v.id is not in params, it's a free variable.
             if (!params.contains(v.id)) {
-                return Set.of(v.id); // v is a free variable
+                // Return a new HashSet with just v.id
+                Set<Id> result = new HashSet<>();
+                result.add(v.id);
+                return result;
             } else {
-                return Set.of();
+                return new HashSet<>();
             }
-        } else if (e instanceof Let) {
+        } 
+        else if (e instanceof Let) {
             Let letExp = (Let) e;
-            Set<Id> fvE1 = new HashSet<>(freeVars(letExp.e1, params)); // free vars in e1
+            // Free vars in e1
+            Set<Id> fvE1 = freeVars(letExp.e1, params);
+    
+            // Extend params for e2
             Set<Id> extendedParams = new HashSet<>(params);
-            extendedParams.add(letExp.id); // add the new binding to the params
-            Set<Id> fvE2 = new HashSet<>(freeVars(letExp.e2, new ArrayList<>(extendedParams))); // free vars in e2
-            fvE1.addAll(fvE2); // union of free vars in e1 and e2
+            extendedParams.add(letExp.id);
+    
+            // Free vars in e2
+            Set<Id> fvE2 = freeVars(letExp.e2, new ArrayList<>(extendedParams));
+    
+            // Union them
+            fvE1.addAll(fvE2);
             return fvE1;
-        } else if (e instanceof LetRec) {
+        } 
+        else if (e instanceof LetRec) {
             LetRec lr = (LetRec) e;
             FunDef fd = lr.fd;
-
-            // Function name and parameters are bound in their respective scopes
+    
+            // Extend params with the function name + parameters
             List<Id> extendedEnv = new ArrayList<>(params);
             extendedEnv.add(fd.id);
             extendedEnv.addAll(fd.args);
-
+    
             // Free variables in the function body
             Set<Id> fvFuncBody = freeVars(fd.e, extendedEnv);
-
-            // Free variables in the body after 'in'
+    
+            // Free variables in the outer body
             Set<Id> fvOuterBody = freeVars(lr.e, extendedEnv);
-
-            // Combine free vars from both parts
+    
+            // Combine them
             fvFuncBody.addAll(fvOuterBody);
             return fvFuncBody;
-        } else if (e instanceof App) {
+        } 
+        else if (e instanceof App) {
             App appExp = (App) e;
+            // Free variables in the function expression
             Set<Id> fvFunc = freeVars(appExp.e, params);
+    
+            // Free variables in each argument
             for (Exp arg : appExp.es) {
                 fvFunc.addAll(freeVars(arg, params));
             }
             return fvFunc;
-        } else {
-            Set<Id> result = new HashSet<>();
-            // Handle other cases like Add, If, etc., similarly
-            System.out.println("freeVars for " + e + ": " + result);
-            
-        }
-        return result; // Default for constants or unsupported cases
+        } 
+    
+        // Default for constants or unsupported expressions
+        return new HashSet<>();
     }
+    
 
     private Exp rewriteFuncBody(Exp funcBody, List<Id> originalParams, Set<Id> fvs) {
         return funcBody;
     }
+    
+
+
 
     @Override
     public Exp visit(Unit e) {
@@ -193,11 +211,13 @@ public class ClosureConversion implements ObjVisitor<Exp> {
             knownFunctions.remove(funcName.id);
             Id funcLabel = genLabel(funcName.id);
 
+            List<Id> exParams = extendedParams(params, fvs);
             FunDef topLevelFunc = new FunDef(
                     funcLabel,
                     new TFun(),
-                    extendedParams(params, fvs),
+                    exParams,
                     rewriteFuncBody(convertedFuncBody, params, fvs));
+            System.out.println("DEBUG extendedParams -> " + exParams);
             toplevel.add(topLevelFunc);
             System.out.println("193 Added to toplevel: " + topLevelFunc.print(topLevelFunc));
 
