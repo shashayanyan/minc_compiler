@@ -9,6 +9,7 @@ public class ARMGenerator {
 
     private final RegAllocator regAllocator;
     FileWriter writer;
+    String mainLabel = generateLabel("main");
 
     public ARMGenerator(RegAllocator allocator) {
         this.regAllocator = allocator;
@@ -20,7 +21,7 @@ public class ARMGenerator {
      * 
      * @param program The root node of the ASML AST (e.g., `topLevel` node).
      */
-    public void generateARMCode(ASML program) {
+    public void generateARMCode(topLevel program) {
 
         try {
 
@@ -30,9 +31,12 @@ public class ARMGenerator {
 
             // Initialize heap pointer
             initializeHeap();
+            // Else branch
+            writer.write("B " + mainLabel + " ; branch to the \"main\" label (unconditionally)\n");
+            
 
             // Traverse the ASML program and emit ARM code
-            program.traverse(this::processNode);
+            processFunctionDefinition((fundefs)program.childrens[0]);
 
             writer.close();
 
@@ -50,26 +54,6 @@ public class ARMGenerator {
      */
     private void initializeHeap() throws IOException{
         writer.write("LDR r12, =HEAP_BASE ; Initialize heap pointer\n");
-    }
-
-    /**
-     * Processes a generic ASML node by determining its type.
-     * 
-     * @param node The ASML node to process.
-     */
-    private void processNode(ASML node){
-        try{
-            if (node instanceof asmt) {
-                processAssignment((asmt) node);
-            } else if (node instanceof exp) {
-                processExpression((exp) node);
-            } else if (node instanceof fundefs) {
-                processFunctionDefinition((fundefs) node);
-            }
-        } catch (IOException e) {
-            System.out.println("An error occurred.");
-            e.printStackTrace();
-        }
     }
 
     /**
@@ -100,6 +84,7 @@ public class ARMGenerator {
             // Direct expression
             processExpression((exp) statement.childrens[0]);
         }else if (statement.childrens[0] instanceof LPAREN){
+
             processAssignment((asmt)statement.childrens[1]);
         }else{
             throw  new IllegalArgumentException("incorect asmt");
@@ -154,8 +139,12 @@ public class ARMGenerator {
                 //continue with another function definition
                 processFunctionDefinition((fundefs) function.childrens[5]);
             }
-            // Process the main function
-            case 4 -> processAssignment((asmt) function.childrens[3]);
+            
+            // Process the main function        
+            case 4 -> {
+                writer.write(mainLabel + ": ; \"main\" label\n");
+                processAssignment((asmt) function.childrens[3]);
+            }
 
             default -> throw new AssertionError(function.childrens.length);
         }
@@ -346,12 +335,12 @@ public class ARMGenerator {
 
         // Then branch
         writer.write(thenLabel + ": ; \"then\" label\n");
-        processNode(thenBranch);
+        processAssignment(thenBranch);
         writer.write("B " + endLabel + " ; branch to the \"end\" label (unconditionally)\n");
 
         // Else branch
         writer.write(elseLabel + ": ; branch to the \"else\" label unconditionally\n");
-        processNode(elseBranch);
+        processAssignment(elseBranch);
 
         // End label
         writer.write(endLabel + ": ; \"else\" label\n");

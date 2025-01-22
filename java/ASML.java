@@ -1,27 +1,6 @@
 public abstract class ASML{
 
 
-     // Generic traversal method
-     public void traverse(NodeProcessor processor) {
-          processor.process(this);
-     
-          // If this node has children, recursively process them
-          if (this instanceof ASMLrule rule && rule.childrens != null) {
-               for (ASML child : rule.childrens) {
-                    if (child != null) {
-                    child.traverse(processor);
-                    }
-               }     
-          }
-     }
-      
-      
-      // Functional interface for processing nodes
-      @FunctionalInterface
-      public interface NodeProcessor {
-          void process(ASML node);
-      }
-
 }
 
 abstract class ASMLrule extends ASML{
