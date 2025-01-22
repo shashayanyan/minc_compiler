@@ -13,7 +13,6 @@
 #===================================================================
 #
 # configurables:
-
 # path to the java interpreter
 JAVA=java
 
@@ -23,6 +22,7 @@ JAVA=java
 #
 
 # calculate true location
+export PATH=$PATH:/home/louka/apps/OpenJDK-23/bin
 
 PRG=`type $0`
 PRG=${PRG##* }
@@ -41,5 +41,6 @@ PRG=${PRG%/*}
 JFLEX_HOME=${PRG}/.. 
 
 # --------------------------------------------------------------------
+
 
 $JAVA -Xmx128m -jar $JFLEX_HOME/lib/jflex-1.6.0.jar $@
