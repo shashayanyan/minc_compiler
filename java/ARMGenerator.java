@@ -1,3 +1,6 @@
+import java.io.FileWriter;
+import java.io.IOException;
+
 /**
  * ARMGenerator generates ARM assembly code from an ASML program.
  * Covers all constructs defined in ASMLrules.java.
@@ -5,6 +8,7 @@
 public class ARMGenerator {
 
     private final RegAllocator regAllocator;
+    FileWriter writer;
 
     public ARMGenerator(RegAllocator allocator) {
         this.regAllocator = allocator;
@@ -17,19 +21,35 @@ public class ARMGenerator {
      * @param program The root node of the ASML AST (e.g., `topLevel` node).
      */
     public void generateARMCode(ASML program) {
-        // Initialize heap pointer
-        initializeHeap();
 
-        // Traverse the ASML program and emit ARM code
-        program.traverse(this::processNode);
+        try {
+
+            System.out.println("writing in file");
+            writer = new FileWriter("generatedARM.txt");
+            
+
+            // Initialize heap pointer
+            initializeHeap();
+
+            // Traverse the ASML program and emit ARM code
+            program.traverse(this::processNode);
+
+            writer.close();
+
+            System.out.println("Successfully wrote to the file.");
+
+          } catch (IOException e) {
+            System.out.println("An error occurred.");
+            e.printStackTrace();
+          }
     }
 
     /**
      * Initializes the heap pointer at the start of the program.
      * TO CUSTOMIZE
      */
-    private void initializeHeap() {
-        System.out.println("LDR r12, =HEAP_BASE ; Initialize heap pointer");
+    private void initializeHeap() throws IOException{
+        writer.write("LDR r12, =HEAP_BASE ; Initialize heap pointer\n");
     }
 
     /**
@@ -37,13 +57,18 @@ public class ARMGenerator {
      * 
      * @param node The ASML node to process.
      */
-    private void processNode(ASML node) {
-        if (node instanceof asmt) {
-            processAssignment((asmt) node);
-        } else if (node instanceof exp) {
-            processExpression((exp) node);
-        } else if (node instanceof fundefs) {
-            processFunctionDefinition((fundefs) node);
+    private void processNode(ASML node){
+        try{
+            if (node instanceof asmt) {
+                processAssignment((asmt) node);
+            } else if (node instanceof exp) {
+                processExpression((exp) node);
+            } else if (node instanceof fundefs) {
+                processFunctionDefinition((fundefs) node);
+            }
+        } catch (IOException e) {
+            System.out.println("An error occurred.");
+            e.printStackTrace();
         }
     }
 
@@ -52,7 +77,7 @@ public class ARMGenerator {
      * 
      * @param statement The assignment node.
      */
-    private void processAssignment(asmt statement) {
+    private void processAssignment(asmt statement) throws IOException{
         if (statement.childrens[0] instanceof LET) {
             // LET <variable> = <expression> IN <next_statement>
             IDENT variable = (IDENT) statement.childrens[1];
@@ -65,7 +90,7 @@ public class ARMGenerator {
             processExpression(expression);
 
             // Store the result in the variable's location
-            System.out.println("STR r0, " + regAllocator.getARMRepresentation(variable.name) + " ; Storing the result ");
+            writer.write("STR r0, " + regAllocator.getARMRepresentation(variable.name) + " ; Storing the result \n");
 
             // Process the next statement (childrens[5])
             if (statement.childrens[5] != null) {
@@ -86,65 +111,56 @@ public class ARMGenerator {
      * 
      * @param function The function definition node.
      */
-    private void processFunctionDefinition(fundefs function) {
+    private void processFunctionDefinition(fundefs function)throws IOException {
         
         LABEL functionLabel;
         
         switch (function.childrens.length) {
-            
-            //case LET LABEL formal_args EQUAL asmt fundefs
-            case 6:
-            
-            // Function label
-            functionLabel = (LABEL) function.childrens[1];
-            System.out.println(functionLabel.name + ":");
+            case 6 -> {
+                // Function label
+                functionLabel = (LABEL) function.childrens[1];
+                writer.write(functionLabel.name + ":\n");
 
-            // Prologue: Save callee-saved registers and set up stack frame
-            System.out.println("PUSH {r4-r11, lr} ; Save callee-saved registers");
+                // Prologue: Save callee-saved registers and set up stack frame
+                writer.write("PUSH {r4-r11, lr} ; Save callee-saved registers\n");
 
-            // Allocate registers for arguments (r0-r3)
-            allocateFunctionArguments((formal_args) function.childrens[2]);
+                // Allocate registers for arguments (r0-r3)
+                allocateFunctionArguments((formal_args) function.childrens[2]);
 
-            // Process the function body
-            processAssignment((asmt) function.childrens[4]);
+                // Process the function body
+                processAssignment((asmt) function.childrens[4]);
 
-            // Epilogue: Restore callee-saved registers and return
-            System.out.println("POP {r4-r11, pc} ; Restore callee-saved registers and return");
+                // Epilogue: Restore callee-saved registers and return
+                writer.write("POP {r4-r11, pc} ; Restore callee-saved registers and return\n");
 
-            //continue with another function definition
-            processFunctionDefinition((fundefs) function.childrens[5]);
+                //continue with another function definition
+                processFunctionDefinition((fundefs) function.childrens[5]);
+            }
+            case 5 -> {
+                // Function label
+                functionLabel = (LABEL) function.childrens[1];
+                writer.write(functionLabel.name + ":\n");
 
-                break;
-            case 5:
+                // Prologue: Save callee-saved registers and set up stack frame
+                writer.write("PUSH {r4-r11, lr} ; Save callee-saved registers\n");
 
-            // Function label
-            functionLabel = (LABEL) function.childrens[1];
-            System.out.println(functionLabel.name + ":");
+                // Process the function body
+                FLOAT f= (FLOAT) function.childrens[3];
+                writer.write("LDR r0, #" + f + " ; Request " + f + " bytes\n");
 
-            // Prologue: Save callee-saved registers and set up stack frame
-            System.out.println("PUSH {r4-r11, lr} ; Save callee-saved registers");
+                // Epilogue: Restore callee-saved registers and return
+                writer.write("POP {r4-r11, pc} ; Restore callee-saved registers and return\n");
 
-            // Process the function body
-            FLOAT f= (FLOAT) function.childrens[3];
-            System.out.println("LDR r0, #" + f + " ; Request " + f + " bytes");
-
-            // Epilogue: Restore callee-saved registers and return
-            System.out.println("POP {r4-r11, pc} ; Restore callee-saved registers and return");
-
-            //continue with another function definition
-            processFunctionDefinition((fundefs) function.childrens[5]);
-
-            break;
-
-            case 4:
-
+                //continue with another function definition
+                processFunctionDefinition((fundefs) function.childrens[5]);
+            }
             // Process the main function
-            processAssignment((asmt) function.childrens[3]);
+            case 4 -> processAssignment((asmt) function.childrens[3]);
 
-            default:
-                throw new AssertionError();
+            default -> throw new AssertionError(function.childrens.length);
         }
-        
+        //case LET LABEL formal_args EQUAL asmt fundefs
+                
     }
 
     /**
@@ -173,17 +189,17 @@ public class ARMGenerator {
      */
 
         //TO COMPLETE
-    private void processExpression(exp expression) {
+    private void processExpression(exp expression)throws IOException {
         
         switch (expression.childrens[0]) {
-            case NOP _ -> System.out.println("NOP\n");
+            case NOP _ -> writer.write("NOP\n");
             case LPAREN _ -> processExpression((exp)expression.childrens[1]);
-            case INT num -> System.out.println("MOV r0, #" + num.i + " ; Return an integer");
-            case IDENT id ->  System.out.println("MOV r0, " + regAllocator.getARMRepresentation(id.name) + " ; return a variable");
-            case LABEL lbl -> System.out.println("MOV r0, " + regAllocator.getARMRepresentation(lbl.name) + " ; return a label");
+            case INT num -> writer.write("MOV r0, #" + num.i + " ; Return an integer\n");
+            case IDENT id ->  writer.write("MOV r0, " + regAllocator.getARMRepresentation(id.name) + " ; return a variable\n");
+            case LABEL lbl -> writer.write("MOV r0, " + regAllocator.getARMRepresentation(lbl.name) + " ; return a label\n");
             case NEG _ -> {
                 IDENT id = (IDENT) expression.childrens[1];
-                System.out.println("MVN r0, "+ regAllocator.getARMRepresentation(id.name) + " ; return a negated variable");
+                writer.write("MVN r0, "+ regAllocator.getARMRepresentation(id.name) + " ; return a negated variable\n");
             }
             case NEW _ -> handleHeapAllocation(expression);
             case ADD _ -> handleBinaryOperation("ADD", expression);
@@ -206,22 +222,22 @@ public class ARMGenerator {
      * @param operation The ARM operation ("ADD", "SUB").
      * @param expression The binary operation node.
      */
-    private void handleBinaryOperation(String operation, exp expression) {
+    private void handleBinaryOperation(String operation, exp expression) throws IOException{
         IDENT operand1 = (IDENT) expression.childrens[1];
         ident_or_imm operand2 = (ident_or_imm) expression.childrens[2];
 
         // Load operands into registers (because of spill)
-        System.out.println("LDR r0, " + regAllocator.getARMRepresentation(operand1.name) + " ; load the first operand");
+        writer.write("LDR r0, " + regAllocator.getARMRepresentation(operand1.name) + " ; load the first operand\n");
 
         //The second operand is either an integer or a variable
         switch (operand2.childrens[0]) {
             // If it's an integer we perform the operation immedatly
-            case INT num -> System.out.println(operation + " r0, #" + num.i + ", r0 ; Binary operation on the variable with an integer");
+            case INT num -> writer.write(operation + " r0, #" + num.i + ", r0 ; Binary operation on the variable with an integer\n");
             //if it's a vairable we load it from stack
             case IDENT id ->{
-                System.out.println("LDR r1, " + regAllocator.getARMRepresentation(id.name) + " ; load the second operand");
+                writer.write("LDR r1, " + regAllocator.getARMRepresentation(id.name) + " ; load the second operand\n");
                 // then we perform the operation
-                System.out.println(operation + " r0, r1, r0 ; Binary operation on the two variables");
+                writer.write(operation + " r0, r1, r0 ; Binary operation on the two variables\n");
             } 
             default -> {  
                 throw new AssertionError();
@@ -236,14 +252,14 @@ public class ARMGenerator {
      */
 
     //do tommorrow
-    private void handleHeapAllocation(exp expression) {
+    private void handleHeapAllocation(exp expression) throws IOException{
         IDENT variable = (IDENT) expression.childrens[1];
         int size = ((INT)expression.childrens[2]).i;
         // Allocate space on the heap
         regAllocator.allocateLocalVariable(variable.name);
-        System.out.println("MOV r0, #" + size + " ; Request " + size + " bytes");
-        System.out.println("MOV " + regAllocator.getARMRepresentation(variable.name) + ", r12 ; Store heap pointer");
-        System.out.println("ADD r12, r12, r0 ; Update heap pointer");
+        writer.write("MOV r0, #" + size + " ; Request " + size + " bytes\n");
+        writer.write("MOV " + regAllocator.getARMRepresentation(variable.name) + ", r12 ; Store heap pointer\n");
+        writer.write("ADD r12, r12, r0 ; Update heap pointer\n");
     }
 
     /**
@@ -251,25 +267,25 @@ public class ARMGenerator {
      * 
      * @param expression The memory access node.
      */
-    private void handleMemoryAccess(exp expression) {
+    private void handleMemoryAccess(exp expression) throws IOException{
         if (expression.childrens.length == 6) {
             // Read from memory: mem(x + y)
             IDENT base = (IDENT) expression.childrens[2];
             IDENT offset = (IDENT) expression.childrens[4];
 
-            System.out.println("LDR r0, " + regAllocator.getARMRepresentation(base.name) + " ; load base");
-            System.out.println("LDR r1, " + regAllocator.getARMRepresentation(offset.name) + " ; load offset");
-            System.out.println("LDR r0, [r0, r1] ; load what's at base + offset");
+            writer.write("LDR r0, " + regAllocator.getARMRepresentation(base.name) + " ; load base\n");
+            writer.write("LDR r1, " + regAllocator.getARMRepresentation(offset.name) + " ; load offset\n");
+            writer.write("LDR r0, [r0, r1] ; load what's at base + offset\n");
         } else if (expression.childrens.length == 8) {
             // Write to memory: mem(x + y) <- z
             IDENT base = (IDENT) expression.childrens[2];
             IDENT offset = (IDENT) expression.childrens[4];
             IDENT value = (IDENT) expression.childrens[7];
 
-            System.out.println("LDR r0, " + regAllocator.getARMRepresentation(base.name) + " ; load base");
-            System.out.println("LDR r1, " + regAllocator.getARMRepresentation(offset.name) + " ; load offset");
-            System.out.println("LDR r2, " + regAllocator.getARMRepresentation(value.name) + " ; load value to store");
-            System.out.println("STR r2, [r0, r1] ; store value in base + offset");
+            writer.write("LDR r0, " + regAllocator.getARMRepresentation(base.name) + " ; load base\n");
+            writer.write("LDR r1, " + regAllocator.getARMRepresentation(offset.name) + " ; load offset\n");
+            writer.write("LDR r2, " + regAllocator.getARMRepresentation(value.name) + " ; load value to store\n");
+            writer.write("STR r2, [r0, r1] ; store value in base + offset\n");
         }
     }
 
@@ -280,7 +296,7 @@ public class ARMGenerator {
      *
      * @param expression The conditional expression node.
      */
-    private void handleConditional(exp expression) {
+    private void handleConditional(exp expression) throws IOException{
         // Extract the components of the conditional
         IDENT conditionVar = (IDENT) expression.childrens[1];        // Condition variable
         ASMLtoken operator = (ASMLtoken) expression.childrens[2];    // Operator (EQUAL, LE, GE)
@@ -294,18 +310,18 @@ public class ARMGenerator {
         String endLabel = generateLabel("end");
 
         // Load the condition variable into r0
-        System.out.println("LDR r0, " + regAllocator.getARMRepresentation(conditionVar.name) + " ; load the condition variable 1");
+        writer.write("LDR r0, " + regAllocator.getARMRepresentation(conditionVar.name) + " ; load the condition variable 1\n");
 
         // Load the comparison value into r1
         switch (comparisonValue.childrens[0]) {
             // Immediate value
             case INT num -> {
                 // Immediate value
-                System.out.println("MOV r1, #" + num.i + " ; load the condition value");
+                writer.write("MOV r1, #" + num.i + " ; load the condition value\n");
                 }
                 // Variable (identifier) 
             case IDENT comparisonVar ->{           
-            System.out.println("LDR r1, " + regAllocator.getARMRepresentation(comparisonVar.name) + " ; load the condition variable 2");
+            writer.write("LDR r1, " + regAllocator.getARMRepresentation(comparisonVar.name) + " ; load the condition variable 2\n");
             } 
             default -> {  
                 throw new AssertionError();
@@ -313,33 +329,32 @@ public class ARMGenerator {
 
         }    
         // Emit comparison instruction
-        System.out.println("CMP r0, r1 ; compare the the conditions variables/value");
+        writer.write("CMP r0, r1 ; compare the the conditions variables/value\n");
 
         // Branch based on the operator (B+<cond> label)
         switch(operator){
-            case EQUAL _ -> System.out.println("BEQ " + thenLabel + " ; branch if the zero flag is set (comaprison -> equal)");
-            case GE _ -> System.out.println("BGE " + thenLabel+ " ; branch if the negative flag and overflow flag are equal (comparison -> greater or equal)");
-            //shoud be LE but unkown complation error prevent it
-            case FLE _ -> System.out.println("BLE " + thenLabel+ " ; branch if the negative flag and overflow flag are different (comparison -> less or equal)");
+            case EQUAL _ -> writer.write("BEQ " + thenLabel + " ; branch if the zero flag is set (comaprison -> equal)\n");
+            case GE _ -> writer.write("BGE " + thenLabel+ " ; branch if the negative flag and overflow flag are equal (comparison -> greater or equal)\n");
+            case LEE _ -> writer.write("BLE " + thenLabel+ " ; branch if the negative flag and overflow flag are different (comparison -> less or equal)\n");
             default -> { 
             throw new IllegalStateException("Unsupported operator in conditional: " + operator.getClass().getSimpleName());
             }
         }
 
         // Else branch
-        System.out.println("B " + elseLabel + " ; branch to the \"else\" label (unconditionally)");
+        writer.write("B " + elseLabel + " ; branch to the \"else\" label (unconditionally)\n");
 
         // Then branch
-        System.out.println(thenLabel + ": ; \"then\" label");
+        writer.write(thenLabel + ": ; \"then\" label\n");
         processNode(thenBranch);
-        System.out.println("B " + endLabel + " ; branch to the \"end\" label (unconditionally)");
+        writer.write("B " + endLabel + " ; branch to the \"end\" label (unconditionally)\n");
 
         // Else branch
-        System.out.println(elseLabel + ": ; branch to the \"else\" label unconditionally");
+        writer.write(elseLabel + ": ; branch to the \"else\" label unconditionally\n");
         processNode(elseBranch);
 
         // End label
-        System.out.println(endLabel + ": ; \"else\" label");
+        writer.write(endLabel + ": ; \"else\" label\n");
     }
 
 
@@ -348,12 +363,12 @@ public class ARMGenerator {
      * 
      * @param expression The function call node.
      */
-    private void handleFunctionCall(exp expression) {
+    private void handleFunctionCall(exp expression)throws IOException {
         LABEL functionLabel = (LABEL) expression.childrens[1];
         formal_args args = (formal_args) expression.childrens[2];
 
         // Save caller-saved registers
-        regAllocator.saveCallerSavedRegisters();
+        regAllocator.saveCallerSavedRegisters(writer);
 
         
         // Load arguments into r0-r3
@@ -366,7 +381,7 @@ public class ARMGenerator {
         while(arglist.childrens.length==2) {
             IDENT arg = (IDENT) arglist.childrens[0];
             if(i<=3){
-                System.out.println("LDR r" + i + ", " + regAllocator.getARMRepresentation(arg.name) + " ; load the arguments");
+                writer.write("LDR r" + i + ", " + regAllocator.getARMRepresentation(arg.name) + " ; load the arguments\n");
             }else{
                 throw new IllegalArgumentException("Function arguments exceed four registers.");
             }
@@ -376,17 +391,17 @@ public class ARMGenerator {
         }
         if (arglist.childrens[0] instanceof IDENT arg){
             if(i<=3){
-                System.out.println("LDR r" + i + ", " + regAllocator.getARMRepresentation(arg.name) + " ; load the last argument");
+                writer.write("LDR r" + i + ", " + regAllocator.getARMRepresentation(arg.name) + " ; load the last argument\n");
             }else{
                 throw new IllegalArgumentException("Function arguments exceed four registers.");
             }
         }
 
         // Call the function
-        System.out.println("BL " + functionLabel.name + " ; Call to the function");
+        writer.write("BL " + functionLabel.name + " ; Call to the function\n");
 
         // Restore caller-saved registers
-        regAllocator.restoreCallerSavedRegisters();
+        regAllocator.restoreCallerSavedRegisters(writer);
     }
 
     /**

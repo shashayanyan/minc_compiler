@@ -57,5 +57,7 @@ public class ASMLtest1 {
         ARMGenerator gen = new ARMGenerator(reg);
         // Print the translated ASML program
         gen.generateARMCode(program);
+        System.out.println(program.toString());
+
     }
 }

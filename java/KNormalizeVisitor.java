@@ -1,4 +1,8 @@
 
+import java.util.ArrayList;
+import java.util.List;
+
+
 public class KNormalizeVisitor implements Visitor {
 
     private int counter = 0;

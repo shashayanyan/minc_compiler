@@ -1,3 +1,5 @@
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -65,22 +67,22 @@ public class RegAllocator {
     }
 
     // Saves caller-saved registers before a function call
-    public void saveCallerSavedRegisters() {
+    public void saveCallerSavedRegisters(FileWriter writer) throws IOException {
         for (int i = 0; i < NUM_ARG_REGISTERS; i++) {
-            System.out.println("STR r" + i + ", [sp, #" + currentStackOffset + "]");
+            writer.write("STR r" + i + ", [sp, #" + currentStackOffset + "]\n");
             currentStackOffset += 4;
         }
-        System.out.println("STR r14, [sp, #" + currentStackOffset + "]");
+        writer.write("STR r14, [sp, #" + currentStackOffset + "]\n");
         currentStackOffset += 4;
     }
 
     // Restores caller-saved registers after a function call
-    public void restoreCallerSavedRegisters() {
+    public void restoreCallerSavedRegisters(FileWriter writer) throws IOException{
         currentStackOffset -= 4;
-        System.out.println("LDR r14, [sp, #" + currentStackOffset + "]");
+        writer.write("LDR r14, [sp, #" + currentStackOffset + "]\n");
         for (int i = NUM_ARG_REGISTERS - 1; i >= 0; i--) {
             currentStackOffset -= 4;
-            System.out.println("LDR r" + i + ", [sp, #" + currentStackOffset + "]");
+            writer.write("LDR r" + i + ", [sp, #" + currentStackOffset + "]\n");
         }
     }
 

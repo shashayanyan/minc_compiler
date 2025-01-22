@@ -1,4 +1,3 @@
-
 public abstract class ASML{
 
 
@@ -19,7 +18,7 @@ public abstract class ASML{
       
       // Functional interface for processing nodes
       @FunctionalInterface
-      interface NodeProcessor {
+      public interface NodeProcessor {
           void process(ASML node);
       }
 

@@ -1,0 +1,234 @@
+;   let _f w v = 
+;       let z = add w v in 
+;       let t = 2 in 
+;       sub t z 
+;   let _= 
+;       let x = 0 in 
+;       let y = 1 in 
+;       let z = call _f x y in 
+;       call _min_caml_print_int z 
+
+;   the above ASML code was translated in the below ARM CODE
+
+
+
+LDR r12, =HEAP_BASE ; Initialize heap pointer
+_f:
+PUSH {r4-r11, lr} ; Save callee-saved registers
+LDR r0, r0 ; load the first operand
+LDR r1, r1 ; load the second operand
+ADD r0, r1, r0 ; Binary operation on the two variables
+STR r0, [fp, #0] ; Storing the result 
+MOV r0, #2 ; Return an integer
+STR r0, [fp, #4] ; Storing the result 
+LDR r0, [fp, #4] ; load the first operand
+LDR r1, [fp, #0] ; load the second operand
+SUB r0, r1, r0 ; Binary operation on the two variables
+POP {r4-r11, pc} ; Restore callee-saved registers and return
+MOV r0, #0 ; Return an integer
+STR r0, [fp, #8] ; Storing the result 
+MOV r0, #1 ; Return an integer
+STR r0, [fp, #12] ; Storing the result 
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #8] ; load the arguments
+LDR r1, [fp, #12] ; load the last argument
+BL _f ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]
+STR r0, [fp, #0] ; Storing the result 
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #0] ; load the last argument
+BL _min_caml_print_int ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]
+LDR r0, r0 ; load the first operand
+LDR r1, r1 ; load the second operand
+ADD r0, r1, r0 ; Binary operation on the two variables
+STR r0, [fp, #0] ; Storing the result 
+MOV r0, #2 ; Return an integer
+STR r0, [fp, #4] ; Storing the result 
+LDR r0, [fp, #4] ; load the first operand
+LDR r1, [fp, #0] ; load the second operand
+SUB r0, r1, r0 ; Binary operation on the two variables
+LDR r0, r0 ; load the first operand
+LDR r1, r1 ; load the second operand
+ADD r0, r1, r0 ; Binary operation on the two variables
+MOV r0, #2 ; Return an integer
+STR r0, [fp, #4] ; Storing the result 
+LDR r0, [fp, #4] ; load the first operand
+LDR r1, [fp, #0] ; load the second operand
+SUB r0, r1, r0 ; Binary operation on the two variables
+MOV r0, #2 ; Return an integer
+LDR r0, [fp, #4] ; load the first operand
+LDR r1, [fp, #0] ; load the second operand
+SUB r0, r1, r0 ; Binary operation on the two variables
+LDR r0, [fp, #4] ; load the first operand
+LDR r1, [fp, #0] ; load the second operand
+SUB r0, r1, r0 ; Binary operation on the two variables
+MOV r0, #0 ; Return an integer
+STR r0, [fp, #8] ; Storing the result 
+MOV r0, #1 ; Return an integer
+STR r0, [fp, #12] ; Storing the result 
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #8] ; load the arguments
+LDR r1, [fp, #12] ; load the last argument
+BL _f ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]
+STR r0, [fp, #0] ; Storing the result 
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #0] ; load the last argument
+BL _min_caml_print_int ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]
+MOV r0, #0 ; Return an integer
+STR r0, [fp, #8] ; Storing the result 
+MOV r0, #1 ; Return an integer
+STR r0, [fp, #12] ; Storing the result 
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #8] ; load the arguments
+LDR r1, [fp, #12] ; load the last argument
+BL _f ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]
+STR r0, [fp, #0] ; Storing the result 
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #0] ; load the last argument
+BL _min_caml_print_int ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]
+MOV r0, #0 ; Return an integer
+MOV r0, #1 ; Return an integer
+STR r0, [fp, #12] ; Storing the result 
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #8] ; load the arguments
+LDR r1, [fp, #12] ; load the last argument
+BL _f ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]
+STR r0, [fp, #0] ; Storing the result 
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #0] ; load the last argument
+BL _min_caml_print_int ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]
+MOV r0, #1 ; Return an integer
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #8] ; load the arguments
+LDR r1, [fp, #12] ; load the last argument
+BL _f ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]
+STR r0, [fp, #0] ; Storing the result 
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #0] ; load the last argument
+BL _min_caml_print_int ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #8] ; load the arguments
+LDR r1, [fp, #12] ; load the last argument
+BL _f ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #0] ; load the last argument
+BL _min_caml_print_int ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]
+STR r0, [sp, #16]
+STR r1, [sp, #20]
+STR r2, [sp, #24]
+STR r3, [sp, #28]
+STR r14, [sp, #32]
+LDR r0, [fp, #0] ; load the last argument
+BL _min_caml_print_int ; Call to the function
+LDR r14, [sp, #32]
+LDR r3, [sp, #28]
+LDR r2, [sp, #24]
+LDR r1, [sp, #20]
+LDR r0, [sp, #16]

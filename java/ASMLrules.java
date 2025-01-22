@@ -1,11 +1,16 @@
-
 class topLevel extends ASMLrule{
 
     public topLevel(fundefs initialdefs) {
         this.childrens = new fundefs[1];
         childrens[0]=initialdefs;
-        this.cont = null; // self-sufficient program
     }
+
+    @Override
+    public String toString() {
+        return childrens[0].toString();
+    }
+
+    
 }
 
 class fundefs extends ASMLrule{
@@ -18,7 +23,6 @@ class fundefs extends ASMLrule{
         childrens[3]=d;
         childrens[4]=e;
         childrens[5]=f;
-        this.cont = f;
     }
 
     public fundefs(LET a, LABEL b, EQUAL c, FLOAT d, fundefs e) {
@@ -28,7 +32,6 @@ class fundefs extends ASMLrule{
         childrens[2]=c;
         childrens[3]=d;
         childrens[4]=e;
-        this.cont = e;
     }
 
     //the return value of the function is uniportant in this case
@@ -39,13 +42,20 @@ class fundefs extends ASMLrule{
         childrens[1]=b;
         childrens[2]=c;
         childrens[3]=d;
-        this.cont = d;
+    }
+
+    @Override
+    public String toString() {
+        String ret="";
+        for (ASML children : childrens) {
+            ret+=children.toString();
+        }
+        return ret;
     }
 
 }
 
 
-//DONE ?
 class formal_args extends ASMLrule{
   
     public formal_args( IDENT a, formal_args b) {
@@ -66,6 +76,14 @@ class formal_args extends ASMLrule{
         this.childrens = new ASML[1];
         childrens[0]=a;
     }
+    @Override
+    public String toString() {
+        String ret="";
+        for (ASML children : childrens) {
+            ret+=children.toString();
+        }
+        return ret;
+    }
 }
 
 
@@ -82,7 +100,7 @@ class asmt extends ASMLrule{
 
     public asmt( LET a, IDENT b, EQUAL c, exp d, IN e, asmt f) {
         
-        this.childrens = new ASML[5];
+        this.childrens = new ASML[6];
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
@@ -95,6 +113,15 @@ class asmt extends ASMLrule{
         
         this.childrens = new ASML[1];
         childrens[0]=a;
+    }
+
+    @Override
+    public String toString() {
+        String ret="";
+        for (ASML children : childrens) {
+            ret+=children.toString();
+        }
+        return ret;
     }
 
 }
@@ -253,10 +280,9 @@ class exp extends ASMLrule{
         childrens[5]=f;
         childrens[6]=e;
         childrens[7]=f;
-        this.cont = f.cont;
     }
 
-    public exp(IF a, IDENT b, LE c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
+    public exp(IF a, IDENT b, LEE c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
         
         this.childrens = new ASML[8];
         childrens[0]=a;
@@ -267,7 +293,6 @@ class exp extends ASMLrule{
         childrens[5]=f;
         childrens[6]=e;
         childrens[7]=f;
-        this.cont = f.cont;
     }
 
     public exp(IF a, IDENT b, GE c, ident_or_imm d, THEN e, asmt f, ELSE g, asmt h) {
@@ -281,7 +306,6 @@ class exp extends ASMLrule{
         childrens[5]=f;
         childrens[6]=e;
         childrens[7]=f;
-        this.cont = f.cont
     }
 
     public exp(IF a, IDENT b, FEQUAL c, IDENT d, THEN e, asmt f, ELSE g, asmt h) {
@@ -295,7 +319,6 @@ class exp extends ASMLrule{
         childrens[5]=f;
         childrens[6]=e;
         childrens[7]=f;
-        this.cont = f.cont;
     }
 
     public exp(IF a, IDENT b, FLE c, IDENT d, THEN e, asmt f, ELSE g, asmt h) {
@@ -309,7 +332,6 @@ class exp extends ASMLrule{
         childrens[5]=f;
         childrens[6]=e;
         childrens[7]=f;
-        this.cont = f.cont; // a concating of cont method for if-statement?
     }
     
     public exp(CALL a, LABEL b, formal_args c) {
@@ -326,6 +348,15 @@ class exp extends ASMLrule{
         childrens[0]=a;
         childrens[1]=b;
         childrens[2]=c;
+    }
+
+    @Override
+    public String toString() {
+        String ret="";
+        for (ASML children : childrens) {
+            ret+=children.toString();
+        }
+        return ret;
     }
 }
 
@@ -345,5 +376,13 @@ class ident_or_imm extends ASMLrule{
         childrens[0]=a;
     }
 
+    @Override
+    public String toString() {
+        String ret="";
+        for (ASML children : childrens) {
+            ret+=children.toString();
+        }
+        return ret;
+    }
 }
 
