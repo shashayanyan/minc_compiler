@@ -332,27 +332,29 @@ public class KNormalizeVisitor implements ObjVisitor<Exp> {
 
         return letArray;
     }
-
     @Override
     public Exp visit(Put e) {
-        // fresh variables for the array, index, and value
-        String arrayVar = freshvar();
-        String indexVar = freshvar();
-        String valueVar = freshvar();
+        Exp knfArray = e.e1.accept(this);
+        Exp knfIndex = e.e2.accept(this);
+        Exp knfValue = e.e3.accept(this);
 
-        System.out.print("let " + arrayVar + " = ");
-        e.e1.accept(this);
-        System.out.println(" in");
+        Id arrayVar = new Id(freshvar());
+        Id indexVar = new Id(freshvar());
+        Id valueVar = new Id(freshvar());
 
-        System.out.print("let " + indexVar + " = ");
-        e.e2.accept(this);
-        System.out.println(" in");
+        // arrayVar[indexVar] <- valueVar
+        Exp putExp = new Put(new Var(arrayVar), new Var(indexVar), new Var(valueVar));
 
-        System.out.print("let " + valueVar + " = ");
-        e.e3.accept(this);
-        System.out.println(" in");
-        System.out.println(arrayVar + "[" + indexVar + "] <- " + valueVar);
-        return e;
+        // let valueVar = knfValue in arrayVar[indexVar] <- valueVar
+        Exp letValue = new Let(valueVar, new TInt(), knfValue, putExp);
+
+        // let indexVar = knfIndex in (let valueVar = knfValue in arrayVar[indexVar] <- valueVar)
+        Exp letIndex = new Let(indexVar, new TInt(), knfIndex, letValue);
+
+        // let arrayVar = knfArray in (let indexVar = knfIndex in (let valueVar = knfValue in arrayVar[indexVar] <- valueVar))
+        Exp letArray = new Let(arrayVar, new TInt(), knfArray, letIndex);
+
+        return letArray;
     }
 
     @Override

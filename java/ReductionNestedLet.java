@@ -134,47 +134,76 @@ public class ReductionNestedLet implements ObjVisitor<Exp> {
         return new App(e.e.accept(this), newArgs);
     }
 
-    public Exp visit(LetRec e) { 
-    String funcName = e.fd.id.id; // Unchanged
+    public Exp visit(LetRec e) {
+        String funcName = e.fd.id.id; // Unchanged
         return new LetRec(new FunDef(new Id(funcName), e.fd.type, e.fd.args, e.fd.e.accept(this)), e.e.accept(this));
     }
 
-    //--------------------------------------------------------------------------------
-    //                                  Changed
-    //--------------------------------------------------------------------------------
+    // --------------------------------------------------------------------------------
+    // Changed
+    // --------------------------------------------------------------------------------
+
+    // adrien's initial attempt
+    // @Override
+    // public Exp visit(Let e) {
+    // //Take e1, e2
+    // Exp newE1 = e.e1.accept(this);
+    // Exp newE2 = e.e2.accept(this);
+
+    // //if newE1 is a let, we need to remove it
+    // if (newE1 instanceof Let) {
+    // Let nestedLet = (Let) newE1;
+    // //Creating a ne Let beeing newE1
+    // //taking e2 as newE1 body
+    // return new Let(nestedLet.id, nestedLet.t, nestedLet.e1, new Let(e.id, e.t,
+    // nestedLet.e2, newE2));
+    // }
+    // //otherwise, return the transformed Let
+    // return new Let(new Id(e.id.id), e.t, newE1, newE2);
+    // }
 
     @Override
     public Exp visit(Let e) {
-        //Take e1, e2
         Exp newE1 = e.e1.accept(this);
         Exp newE2 = e.e2.accept(this);
 
-        //if newE1 is a let, we need to remove it
+        // Flatten if newE1 is Let
         if (newE1 instanceof Let) {
-            Let nestedLet = (Let) newE1;
-            //Creating a ne Let beeing newE1
-            //taking e2 as newE1 body
-            return new Let(nestedLet.id, nestedLet.t, nestedLet.e1, new Let(e.id, e.t, nestedLet.e2, newE2));
+            Let let1 = (Let) newE1;
+            // let vX = eX in let vY = eY in body
+            return new Let(
+                    let1.id,
+                    let1.t,
+                    let1.e1,
+                    new Let(e.id, e.t, let1.e2, newE2));
         }
-        //otherwise, return the transformed Let
-        return new Let(new Id(e.id.id), e.t, newE1, newE2);
+
+        // Flatten if newE2 is Let
+        if (newE2 instanceof Let) {
+            Let let2 = (Let) newE2;
+            return new Let(
+                    e.id,
+                    e.t,
+                    newE1,
+                    new Let(let2.id, let2.t, let2.e1, let2.e2));
+        }
+
+        // Otherwise, return as-is
+        return new Let(e.id, e.t, newE1, newE2);
     }
 
     @Override
     public Exp visit(AppDir e) {
-        // Implementation here
         return e;
     }
 
     @Override
     public Exp visit(AppCls e) {
-        // Implementation here
         return e;
     }
 
     @Override
     public Exp visit(MakeCls e) {
-        // Implementation here
         return e;
     }
 
