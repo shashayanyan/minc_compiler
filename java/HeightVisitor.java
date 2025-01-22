@@ -143,6 +143,15 @@ class HeightVisitor implements ObjVisitor<Integer> {
         int res3 = e.e3.accept(this);
         return Math.max(res1, Math.max(res2, res3)) + 1 ;
     }
+    public Integer visit(AppCls e){
+        return 0;
+    }
+    public Integer visit(MakeCls e){
+        return 0;
+    }
+    public Integer visit(AppDir e){
+        return 0;
+    }
 }
 
 

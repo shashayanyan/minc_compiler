@@ -43,15 +43,12 @@ public class KNormalizeVisitor implements ObjVisitor<Exp> {
 
     @Override
     public Exp visit(Add e) {
-        // 1. Recursively transform sub-expressions
-        Exp knfE1 = e.e1.accept(this); // K-normal form of e.e1
-        Exp knfE2 = e.e2.accept(this); // K-normal form of e.e2
+        Exp knfE1 = e.e1.accept(this);
+        Exp knfE2 = e.e2.accept(this);
 
-        // 2. Introduce fresh variables for these sub-expressions
         Id var1 = new Id(freshvar());
         Id var2 = new Id(freshvar());
 
-        // 3. Build up the final expression in nested Let form
         // var1 + var2
         Exp sum = new Add(new Var(var1), new Var(var2));
 
@@ -61,22 +58,18 @@ public class KNormalizeVisitor implements ObjVisitor<Exp> {
         // let var1 = knfE1 in (let var2 = knfE2 in var1 + var2)
         Exp let1 = new Let(var1, new TInt(), knfE1, let2);
 
-        // This let1 expression is the final K-normalized form of e
         return let1;
     }
 
     @Override
     public Exp visit(Sub e) {
         // same as Add
-        // 1. Recursively transform sub-expressions
-        Exp knfE1 = e.e1.accept(this); // K-normal form of e.e1
-        Exp knfE2 = e.e2.accept(this); // K-normal form of e.e2
+        Exp knfE1 = e.e1.accept(this); 
+        Exp knfE2 = e.e2.accept(this); 
 
-        // 2. Introduce fresh variables for these sub-expressions
         Id var1 = new Id(freshvar());
         Id var2 = new Id(freshvar());
 
-        // 3. Build up the final expression in nested Let form
         // var1 + var2
         Exp sum = new Sub(new Var(var1), new Var(var2));
 
@@ -86,7 +79,6 @@ public class KNormalizeVisitor implements ObjVisitor<Exp> {
         // let var1 = knfE1 in (let var2 = knfE2 in var1 + var2)
         Exp let1 = new Let(var1, new TInt(), knfE1, let2);
 
-        // This let1 expression is the final K-normalized form of e
         return let1;
     }
 
@@ -218,7 +210,6 @@ public class KNormalizeVisitor implements ObjVisitor<Exp> {
     public Exp visit(App e) {
         Exp knfFunc = e.e.accept(this);
 
-        // needs fixing bc lakhbatit bil id w el exp
         // normalising each argument
         List<Exp> knfArgs = new ArrayList<>();
         for (Exp arg : e.es) {
@@ -389,6 +380,20 @@ public class KNormalizeVisitor implements ObjVisitor<Exp> {
         return e;
     }
 
+    @Override
+    public Exp visit(MakeCls e) {
+        return e;
+    }
+
+    @Override
+    public Exp visit(AppCls e) {
+        return e;
+    }
+   
+    @Override
+    public Exp visit(AppDir e) {
+        return e;
+    }
     // @Override
     // public Exp visit(FNeg e) {
     // // System.out.println("executed fNeg e");

@@ -211,6 +211,20 @@ class AlphaConversionVisitor implements ObjVisitor<Exp> {
     public Exp visit(Put e) {
         return new Put(e.e1.accept(this), e.e2.accept(this), e.e3.accept(this)); // Recurse
     }
+
+    public Exp visit(MakeCls e) {
+        return e;
+    }
+
+    @Override
+    public Exp visit(AppCls e) {
+        return e;
+    }
+   
+    @Override
+    public Exp visit(AppDir e) {
+        return e;
+    }
 }
 
 

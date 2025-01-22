@@ -160,4 +160,22 @@ public class ReductionNestedLet implements ObjVisitor<Exp> {
         return new Let(new Id(e.id.id), e.t, newE1, newE2);
     }
 
+    @Override
+    public Exp visit(AppDir e) {
+        // Implementation here
+        return e;
+    }
+
+    @Override
+    public Exp visit(AppCls e) {
+        // Implementation here
+        return e;
+    }
+
+    @Override
+    public Exp visit(MakeCls e) {
+        // Implementation here
+        return e;
+    }
+
 }

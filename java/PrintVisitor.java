@@ -209,6 +209,25 @@ class PrintVisitor implements Visitor {
         e.e3.accept(this);
         System.out.print(")");
     }
+
+    public void visit(FunDef f) {
+        String typeString = (f.type instanceof TFun) ? "TFun" : f.type.toString();
+        System.out.println("FunDef: " + f.id + " " + typeString + " " + f.args);
+    }
+    
+    public void visit(MakeCls e) {
+        System.out.print("MakeCls(" + e.entry + ", " + e.actualFvs + ")");
+    }
+
+    @Override
+    public void visit(AppCls e) {
+        return ;
+    }
+   
+    @Override
+    public void visit(AppDir e) {
+        return ;
+    }
 }
 
 
