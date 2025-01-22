@@ -37,6 +37,7 @@ public class ClosureConversion implements ObjVisitor<Exp> {
                 // Return a new HashSet with just v.id
                 Set<Id> result = new HashSet<>();
                 result.add(v.id);
+                System.out.println("freeVars(Var "+v.id+ ", "+params+") => " + result);
                 return result;
             } else {
                 return new HashSet<>();
@@ -75,6 +76,7 @@ public class ClosureConversion implements ObjVisitor<Exp> {
     
             // Combine them
             fvFuncBody.addAll(fvOuterBody);
+            System.out.println("freeVars(LetRec) => " + fvFuncBody);
             return fvFuncBody;
         } 
         else if (e instanceof App) {

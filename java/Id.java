@@ -19,8 +19,8 @@ class Id {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        Id id = (Id) o;
-        return Objects.equals(id, id.id);
+        Id other = (Id) o; 
+        return Objects.equals(this.id, other.id);
     }
 
     @Override
