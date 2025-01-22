@@ -342,7 +342,7 @@ class exp extends ASMLrule{
         childrens[2]=c;
     }
     // TODO vérifier si c'est bien APPCLO
-    public exp(APPCLO a, IDENT b, formal_args c) {
+    public exp(CALLCLO a, IDENT b, formal_args c) {
         
         this.childrens = new ASML[3];
         childrens[0]=a;

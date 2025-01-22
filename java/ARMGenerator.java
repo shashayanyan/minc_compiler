@@ -198,6 +198,7 @@ public class ARMGenerator {
             case MEM _ ->  handleMemoryAccess(expression);
             case IF _ -> handleConditional(expression);
             case CALL _ -> handleFunctionCall(expression);
+            case CALLCLO _ -> handleClosureCall(expression);
             default -> {  
                 throw new AssertionError();
             }
@@ -401,5 +402,25 @@ public class ARMGenerator {
      */
     private String generateLabel(String prefix) {
         return prefix + "_" + System.nanoTime();
+    }
+
+
+    private void handleClosureCall(exp closureCall) {
+
+        IDENT closureIdent = (IDENT) closureCall.childrens[1]; // The closure's identifier
+        formal_args args = (formal_args) closureCall.childrens[2]; // The formal arguments
+
+        // Load the closure's environment (first word in closure structure)
+        System.out.println("LDR r4, =" + regAllocator.getARMRepresentation(closureIdent.name)); // Address of the closure
+        System.out.println("LDR r5, [r4]");                 // Load the environment pointer
+
+        // Load the function pointer (second word in closure structure)
+        System.out.println("LDR r6, [r4, #4]");             // Function pointer in closure
+
+        // Load arguments into registers r0-r3
+        allocateFunctionArguments(args);
+
+        // Call the function
+        System.out.println("BLX r4"); // Branch to the function pointer
     }
 }
