@@ -38,3 +38,29 @@ do
     fi
 done
 
+
+# extended test cases for the typechecker
+PARSER_OPTION="-t"
+
+for test_case in tests/typechecking/valid/*.ml
+do
+    echo "testing typechecker on: $test_case"
+    if $MINCAMLC "$test_case" "$PARSER_OPTION" 2> /dev/null 1> /dev/null
+    then 
+        echo "OK"
+    else
+        echo "KO"
+    fi
+done
+
+for test_case in tests/typechecking/invalid/*.ml
+do
+    echo "testing typechecker on: $test_case"
+    if $MINCAMLC "$test_case" "$PARSER_OPTION" 2> /dev/null 1> /dev/null
+    then 
+        echo "OK"
+    else
+        echo "KO"
+    fi
+done
+

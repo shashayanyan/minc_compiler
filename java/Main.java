@@ -66,7 +66,7 @@ public class Main {
                 System.exit(0);
             } catch (Exception e) {
                 System.err.println("Error in type-checker" + path);
-                System.exit(0);
+                System.exit(1);
             }
         } 
         if (option.equals(ASML)) 
