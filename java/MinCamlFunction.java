@@ -1,4 +1,6 @@
 class MinCamlFunction{
+
+    //given by teachers
     private static final String FUNCDEF= """
            .text\n
                 .globl _min_caml_exit\n
