@@ -9,6 +9,9 @@ public class ARMGenerator {
 
     private final RegAllocator regAllocator;
     FileWriter writer;
+    String mainLabel = generateLabel("main");
+    //get the definition of mincaml functions
+    String minCamlFunctions = MinCamlFunction.getFUNCDEF();
 
     public ARMGenerator(RegAllocator allocator) {
         this.regAllocator = allocator;
@@ -20,19 +23,22 @@ public class ARMGenerator {
      * 
      * @param program The root node of the ASML AST (e.g., `topLevel` node).
      */
-    public void generateARMCode(ASML program) {
+    public void generateARMCode(topLevel program) {
 
         try {
 
             System.out.println("writing in file");
             writer = new FileWriter("generatedARM.txt");
             
-
+            
             // Initialize heap pointer
             initializeHeap();
-
+            // Else branch
+            writer.write("B " + mainLabel + " ; branch to the \"main\" label (unconditionally)\n");
+            
+            writer.write(minCamlFunctions);
             // Traverse the ASML program and emit ARM code
-            program.traverse(this::processNode);
+            processFunctionDefinition((fundefs)program.childrens[0]);
 
             writer.close();
 
@@ -50,26 +56,6 @@ public class ARMGenerator {
      */
     private void initializeHeap() throws IOException{
         writer.write("LDR r12, =HEAP_BASE ; Initialize heap pointer\n");
-    }
-
-    /**
-     * Processes a generic ASML node by determining its type.
-     * 
-     * @param node The ASML node to process.
-     */
-    private void processNode(ASML node){
-        try{
-            if (node instanceof asmt) {
-                processAssignment((asmt) node);
-            } else if (node instanceof exp) {
-                processExpression((exp) node);
-            } else if (node instanceof fundefs) {
-                processFunctionDefinition((fundefs) node);
-            }
-        } catch (IOException e) {
-            System.out.println("An error occurred.");
-            e.printStackTrace();
-        }
     }
 
     /**
@@ -100,6 +86,7 @@ public class ARMGenerator {
             // Direct expression
             processExpression((exp) statement.childrens[0]);
         }else if (statement.childrens[0] instanceof LPAREN){
+
             processAssignment((asmt)statement.childrens[1]);
         }else{
             throw  new IllegalArgumentException("incorect asmt");
@@ -154,8 +141,12 @@ public class ARMGenerator {
                 //continue with another function definition
                 processFunctionDefinition((fundefs) function.childrens[5]);
             }
-            // Process the main function
-            case 4 -> processAssignment((asmt) function.childrens[3]);
+            
+            // Process the main function        
+            case 4 -> {
+                writer.write(mainLabel + ": ; \"main\" label\n");
+                processAssignment((asmt) function.childrens[3]);
+            }
 
             default -> throw new AssertionError(function.childrens.length);
         }
@@ -209,6 +200,7 @@ public class ARMGenerator {
             case MEM _ ->  handleMemoryAccess(expression);
             case IF _ -> handleConditional(expression);
             case CALL _ -> handleFunctionCall(expression);
+            case CALLCLO _ -> handleClosureCall(expression);
             default -> {  
                 throw new AssertionError();
             }
@@ -219,7 +211,7 @@ public class ARMGenerator {
     /**
      * Handles binary operations (e.g., ADD, SUB).
      * 
-     * @param operation The ARM operation ("ADD", "SUB").
+     * @param operation The ARM operation ("ADD", "SUB", "MUL", "SDIV").
      * @param expression The binary operation node.
      */
     private void handleBinaryOperation(String operation, exp expression) throws IOException{
@@ -346,12 +338,12 @@ public class ARMGenerator {
 
         // Then branch
         writer.write(thenLabel + ": ; \"then\" label\n");
-        processNode(thenBranch);
+        processAssignment(thenBranch);
         writer.write("B " + endLabel + " ; branch to the \"end\" label (unconditionally)\n");
 
         // Else branch
         writer.write(elseLabel + ": ; branch to the \"else\" label unconditionally\n");
-        processNode(elseBranch);
+        processAssignment(elseBranch);
 
         // End label
         writer.write(endLabel + ": ; \"else\" label\n");
@@ -374,7 +366,7 @@ public class ARMGenerator {
         // Load arguments into r0-r3
         /* 
         * /!\ may not be necessary dependending on how the function arguments are processed in the body
-        * need to be checked durin test
+        * need to be checked during test
         */
         formal_args arglist = args;
         int i = 0;
@@ -402,6 +394,27 @@ public class ARMGenerator {
 
         // Restore caller-saved registers
         regAllocator.restoreCallerSavedRegisters(writer);
+    }
+
+
+
+    private void handleClosureCall(exp closureCall) {
+
+        IDENT closureIdent = (IDENT) closureCall.childrens[1]; // The closure's identifier
+        formal_args args = (formal_args) closureCall.childrens[2]; // The formal arguments
+
+        // Load the closure's environment (first word in closure structure)
+        System.out.println("LDR r4, =" + regAllocator.getARMRepresentation(closureIdent.name)); // Address of the closure
+        System.out.println("LDR r5, [r4]");                 // Load the environment pointer
+
+        // Load the function pointer (second word in closure structure)
+        System.out.println("LDR r6, [r4, #4]");             // Function pointer in closure
+
+        // Load arguments into registers r0-r3
+        allocateFunctionArguments(args);
+
+        // Call the function
+        System.out.println("BLX r4"); // Branch to the function pointer
     }
 
     /**

@@ -27,6 +27,9 @@ interface Visitor {
     void visit(Array e);
     void visit(Get e);
     void visit(Put e);
+    void visit(MakeCls e);
+    void visit(AppCls e);
+    void visit(AppDir e);
 }
 
 

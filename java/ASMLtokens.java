@@ -83,7 +83,9 @@ class RPAREN extends ASMLtoken{
 
 }
 
-class PLUS extends ASMLtoken{ 
+class PLUS extends ASMLtoken{
+
+    @Override
     public String toString() {
         return "+ ";
     }
@@ -326,7 +328,7 @@ class NOP extends ASMLtoken{
 
 }
 
-class APPCLO extends ASMLtoken{
+class CALLCLO extends ASMLtoken{
   
     @Override
     public String toString() {
