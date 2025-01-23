@@ -194,7 +194,6 @@ public class ClosureConversion implements ObjVisitor<Exp> {
 
     @Override
     public Exp visit(LetRec e) {
-        throw new NotYetImplemented();
         // 1) Extract function’s name, parameters, body
         Id funcName = e.fd.id;
         List<Id> params = e.fd.args;
