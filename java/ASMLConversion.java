@@ -336,5 +336,18 @@ public class ASMLConversion implements ObjVisitor<ASML> {
         return null;
     }
 
-    
+    @Override
+    public ASML visit(MakeCls e) {
+        return null;
+    }
+
+    @Override
+    public ASML visit(AppDir e) {
+        return null;
+    }
+
+    @Override
+    public ASML visit(AppCls e) {
+        return null;
+    }
 }
