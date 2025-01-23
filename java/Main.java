@@ -32,7 +32,7 @@ public class Main {
 
                 case "run":
                     if (parts.length < 3) {
-                        System.out.println("Usage: run <file> [--k-norm --alpha --reduce-let --closure --asml]");
+                        System.out.println("Usage: run <file> [-k-norm -alpha -reduce-let -closure -asml -t]");
                     } else {
                         String file = parts[1];
                         List<String> options = Arrays.asList(parts).subList(2, parts.length);
@@ -88,16 +88,29 @@ public class Main {
 
                     case "-asml":
                         System.out.println("Generating ASML code...");
-                        String asmlCode = expression.accept(new ASMLConversion());
+                        ASML Tree = expression.accept(new ASMLConversion()); 
+                        if (Tree instanceof Let) {
+                            Tree = exp(new LET(), new UNDERSC(), new EQUAL(), Tree);
+                        }
                         System.out.println("Generated ASML Code:");
-                        System.out.println(asmlCode);
+                        System.out.println(Tree);
 
                         break;
 
                     case "-t":
-                        /*
-                         * type checking 
-                         */
+                        try {
+                          EquationGeneratorVisitor EGV = new EquationGeneratorVisitor();
+                          Type prog_type = expression.accept(EGV);
+                          List<Equation> eqs = EGV.getEquations();
+                          Env env = EGV.getEnv();
+                          Unifier unif = new Unifier();
+                          Map<TVar, Type> solution = unif.resolution(eqs);
+                          System.out.println("Type check result: Unification successful! Program well-typed");
+                        } catch (Exception e) {
+                          System.err.println("error in type-checker");
+                          System.out.println("Type check result: Program not well-typed!");
+                        }
+                        break;
 
                     default:
                         System.out.println("Unknown option: " + option);
@@ -117,13 +130,13 @@ public class Main {
         System.out.println("  quit                Exit the program");
         System.out.println("  run <file> [options] Process the specified file with the given options");
         System.out.println("Options:");
-        System.out.println("  --k-norm      Perform K-Normalization");
-        System.out.println("  --alpha       Perform Alpha-Conversion");
-        System.out.println("  --reduce-let  Reduce Nested Let-Expressions");
-        System.out.println("  --closure     Perform Closure Conversion");
-        System.out.println("  --asml        Generate ASML code");
-        System.out.println("  --test        Test all the file from the same directory");
-        System.out.println("  --t           Check type");
+        System.out.println("  -k-norm      Perform K-Normalization");
+        System.out.println("  -alpha       Perform Alpha-Conversion");
+        System.out.println("  -reduce-let  Reduce Nested Let-Expressions");
+        System.out.println("  -closure     Perform Closure Conversion");
+        System.out.println("  -asml        Generate ASML code");
+        System.out.println("  -test        Test all the file from the same directory");
+        System.out.println("  -t           Check type");
         /*
          * closure, asml, test are not implemented, they should be implemented as :
          * closure : like the previous one
