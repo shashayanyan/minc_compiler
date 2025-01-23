@@ -299,4 +299,16 @@ class EquationGeneratorVisitor implements ObjVisitor<Type> {
         return new TUnit();
     }
 
+    public Type visit(AppCls e) {
+        return null;
+    }
+
+    public Type visit(MakeCls e) {
+        return null;
+    }
+
+    public Type visit(AppDir e) {
+        return null;
+    }
+
 }

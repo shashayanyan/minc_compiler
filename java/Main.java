@@ -1,84 +1,149 @@
 import java_cup.runtime.*;
 import java.io.*;
-import java.security.KeyPairGenerator;
 import java.util.*;
 
 public class Main {
-  static public void main(String argv[]) {    
-    try {
-      Parser p = new Parser(new Lexer(new FileReader(argv[0])));
-      Exp expression = (Exp) p.parse().value;      
-      assert (expression != null);
+    public static void main(String[] args) {
+        java.util.Scanner scanner = new java.util.Scanner(System.in);
 
-      System.out.println("------ AST ------");
-      expression.accept(new PrintVisitor());
-      System.out.println();
+        System.out.println("");
+        System.out.println("Type 'help' for a list of commands or 'quit' to exit.");
 
-      System.out.println("------ Height of the AST ----");
-      int height = Height.computeHeight(expression);
-      System.out.println("using Height.computeHeight: " + height);
+        boolean running = true;
 
-      ObjVisitor<Integer> v = new HeightVisitor();
-      height = expression.accept(v);
-      System.out.println("using HeightVisitor: " + height);
+        while (running) {
+            System.out.print("\n" + "> ");
+            String input = scanner.nextLine().trim();
+            String[] parts = input.split("\\s+");
 
-      System.out.println("------Front-End------");
-      System.out.println("------ K-Normalization ----");
-      
-      KNormalizeVisitor knormalizeVisitor = new KNormalizeVisitor();
-      Exp KnormedExp = expression.accept(new KNormalizeVisitor());
-      PrintVisitor printer = new PrintVisitor();
-      KnormedExp.accept(printer);
-      System.out.println();
+            if (parts.length == 0) continue;
 
-      System.out.println("------ Alpha Conversion ----");
-      AlphaConversionVisitor alphaConverter = new AlphaConversionVisitor();
-      Exp alphaConvertedExpression = KnormedExp.accept(alphaConverter);
+            String command = parts[0].toLowerCase();
 
-      // Print the alpha-converted AST
-      System.out.println("Alpha-converted AST:");
-      alphaConvertedExpression.accept(printer);
-      System.out.println();
+            switch (command) {
+                case "help":
+                    printUsage();
+                    break;
 
-      System.out.println("------ Reduction Nested Let ----");
-      ReductionNestedLet reductionNestedLet = new ReductionNestedLet();
-      Exp reducedExpression = alphaConvertedExpression.accept(reductionNestedLet);
-      System.out.println("Reduced AST:");
-      reducedExpression.accept(printer);
-      System.out.println(); 
+                case "quit":
+                    System.out.println("Exiting...");
+                    running = false;
+                    break;
 
-      System.out.println("------ Closure Conversion ----");
-      ClosureConversion closureConverter = new ClosureConversion();
-      Exp closureConvertedExpression = reducedExpression.accept(closureConverter);
-      System.out.println("Closure-converted AST:");
-      for (FunDef funDef : closureConverter.toplevel) {
-        System.out.println("Top-level function:");
-        new PrintVisitor().visit(funDef);// Print each FunDef
+                case "run":
+                    if (parts.length < 3) {
+                        System.out.println("Usage: run <file> [-k-norm -alpha -reduce-let -closure -asml -t]");
+                    } else {
+                        String file = parts[1];
+                        List<String> options = Arrays.asList(parts).subList(2, parts.length);
+                        processFile(file, options);
+                    }
+                    break;
+
+                default:
+                    System.out.println("Unknown command: " + command);
+                    System.out.println("Type 'help' for a list of commands.");
+            }
+        }
+
+        scanner.close();
     }
 
+    private static void processFile(String file, List<String> options) {
+        try {
+            System.out.println("Processing file: " + file);
+            Parser parser = new Parser(new Lexer(new FileReader(file)));
+            Exp expression = (Exp) parser.parse().value;
 
-    // testing with GenEq
-      System.out.println("Typing");
-      EquationGeneratorVisitor EGV = new EquationGeneratorVisitor();
-      Type prog_type = expression.accept(EGV);
+            for (String option : options) {
+                switch (option) {
+                    case "-k-norm":
+                        System.out.println("Performing K-Normalization...");
+                        expression = expression.accept(new KNormalizeVisitor());
+                        System.out.println("K-Normalized AST:");
+                        expression.accept(new PrintVisitor());
+                        break;
 
-      List<Equation> eqs = EGV.getEquations();
-      // print eqs
-      EGV.printEquations();
-      // print env
-      Env env = EGV.getEnv();
-      env.printEnv();
-      // resolution
-      Unifier unif = new Unifier();
-      Map<TVar, Type> solution = unif.resolution(eqs);
-      System.out.println("Unification successful! Program well-typed");
-      System.out.println("Program type is =====> " + prog_type);
-      // print resolution results
-      unif.printResults(solution);
+                    case "-alpha":
+                        System.out.println("Performing Alpha-Conversion...");
+                        expression = expression.accept(new AlphaConversionVisitor());
+                        System.out.println("Alpha-Converted AST:");
+                        expression.accept(new PrintVisitor());
+                        break;
 
-    } catch (Exception e) {
-      e.printStackTrace();
+                    case "-reduce-let":
+                        System.out.println("Reducing Nested Let-Expressions...");
+                        expression = expression.accept(new ReductionNestedLet());
+                        System.out.println("Reduced AST:");
+                        expression.accept(new PrintVisitor());
+                        break;
+
+                    case "-closure":
+                        System.out.println("Performing Closure Conversion...");
+                    //    expression = expression.accept(new ClosureConversionVisitor());
+                        System.out.println("Closure-Converted AST:");
+                    //    expression.accept(new PrintVisitor());
+                        System.out.println("$$$$ Not implemented yet");
+                        break;
+
+                    case "-asml":
+                        System.out.println("Generating ASML code...");
+                        ASML Tree = expression.accept(new ASMLConversion()); 
+                        if (Tree instanceof Let) {
+                            Tree = exp(new LET(), new UNDERSC(), new EQUAL(), Tree);
+                        }
+                        System.out.println("Generated ASML Code:");
+                        System.out.println(Tree);
+
+                        break;
+
+                    case "-t":
+                        try {
+                          EquationGeneratorVisitor EGV = new EquationGeneratorVisitor();
+                          Type prog_type = expression.accept(EGV);
+                          List<Equation> eqs = EGV.getEquations();
+                          Env env = EGV.getEnv();
+                          Unifier unif = new Unifier();
+                          Map<TVar, Type> solution = unif.resolution(eqs);
+                          System.out.println("Type check result: Unification successful! Program well-typed");
+                        } catch (Exception e) {
+                          System.err.println("error in type-checker");
+                          System.out.println("Type check result: Program not well-typed!");
+                        }
+                        break;
+
+                    default:
+                        System.out.println("Unknown option: " + option);
+                        break;
+                }
+            }
+
+        } catch (Exception e) {
+            System.out.println("Error processing file: " + file);
+            e.printStackTrace();
+        }
     }
-  }
+
+    private static void printUsage() {
+        System.out.println("Available commands:");
+        System.out.println("  help                Display this help message");
+        System.out.println("  quit                Exit the program");
+        System.out.println("  run <file> [options] Process the specified file with the given options");
+        System.out.println("Options:");
+        System.out.println("  -k-norm      Perform K-Normalization");
+        System.out.println("  -alpha       Perform Alpha-Conversion");
+        System.out.println("  -reduce-let  Reduce Nested Let-Expressions");
+        System.out.println("  -closure     Perform Closure Conversion");
+        System.out.println("  -asml        Generate ASML code");
+        System.out.println("  -test        Test all the file from the same directory");
+        System.out.println("  -t           Check type");
+        /*
+         * closure, asml, test are not implemented, they should be implemented as :
+         * closure : like the previous one
+         * asml : like the previous one
+         * test : we move into a directory that contains 2 directorys (input / expected output), for each file in
+         * the input we compare it to the expected output, if good, test x is completed. We move to the next input file.
+         * We should do tests for each options, so maybe we will have multiples expected output for differents options.
+         */
+    }
 }
-
