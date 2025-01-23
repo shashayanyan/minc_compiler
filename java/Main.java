@@ -32,34 +32,24 @@ public class Main {
       KnormedExp.accept(printer);
       System.out.println();
 
-      System.out.println("------ Alpha Conversion ----");
-      AlphaConversionVisitor alphaConverter = new AlphaConversionVisitor();
-      Exp alphaConvertedExpression = KnormedExp.accept(alphaConverter);
+    // testing with GenEq
+      System.out.println("Typing");
+      EquationGeneratorVisitor EGV = new EquationGeneratorVisitor();
+      Type prog_type = expression.accept(EGV);
 
-      // Print the alpha-converted AST
-      System.out.println("Alpha-converted AST:");
-      alphaConvertedExpression.accept(printer);
-      System.out.println();
-
-      System.out.println("------ Reduction Nested Let ----");
-      ReductionNestedLet reductionNestedLet = new ReductionNestedLet();
-      Exp reducedExpression = alphaConvertedExpression.accept(reductionNestedLet);
-      System.out.println("Reduced AST:");
-      reducedExpression.accept(printer);
-      System.out.println(); 
-
-      System.out.println("------ Closure Conversion ----");
-      ClosureConversion closureConverter = new ClosureConversion();
-      Exp closureConvertedExpression = reducedExpression.accept(closureConverter);
-      System.out.println("Closure-converted AST:");
-      for (FunDef funDef : closureConverter.toplevel) {
-        System.out.println("Top-level function:");
-        new PrintVisitor().visit(funDef);// Print each FunDef
-    }
-    
-    // Print the transformed main expression
-    closureConvertedExpression.accept(printer);
-    System.out.println();
+      List<Equation> eqs = EGV.getEquations();
+      // print eqs
+      EGV.printEquations();
+      // print env
+      Env env = EGV.getEnv();
+      env.printEnv();
+      // resolution
+      Unifier unif = new Unifier();
+      Map<TVar, Type> solution = unif.resolution(eqs);
+      System.out.println("Unification successful! Program well-typed");
+      System.out.println("Program type is =====> " + prog_type);
+      // print resolution results
+      unif.printResults(solution);
 
     } catch (Exception e) {
       e.printStackTrace();
