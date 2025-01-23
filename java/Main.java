@@ -22,8 +22,7 @@ public class Main {
       height = expression.accept(v);
       System.out.println("using HeightVisitor: " + height);
 
-      
-
+      System.out.println("------Front-End------");
       System.out.println("------ K-Normalization ----");
       
       KNormalizeVisitor knormalizeVisitor = new KNormalizeVisitor();
@@ -31,6 +30,32 @@ public class Main {
       PrintVisitor printer = new PrintVisitor();
       KnormedExp.accept(printer);
       System.out.println();
+
+      System.out.println("------ Alpha Conversion ----");
+      AlphaConversionVisitor alphaConverter = new AlphaConversionVisitor();
+      Exp alphaConvertedExpression = KnormedExp.accept(alphaConverter);
+
+      // Print the alpha-converted AST
+      System.out.println("Alpha-converted AST:");
+      alphaConvertedExpression.accept(printer);
+      System.out.println();
+
+      System.out.println("------ Reduction Nested Let ----");
+      ReductionNestedLet reductionNestedLet = new ReductionNestedLet();
+      Exp reducedExpression = alphaConvertedExpression.accept(reductionNestedLet);
+      System.out.println("Reduced AST:");
+      reducedExpression.accept(printer);
+      System.out.println(); 
+
+      System.out.println("------ Closure Conversion ----");
+      ClosureConversion closureConverter = new ClosureConversion();
+      Exp closureConvertedExpression = reducedExpression.accept(closureConverter);
+      System.out.println("Closure-converted AST:");
+      for (FunDef funDef : closureConverter.toplevel) {
+        System.out.println("Top-level function:");
+        new PrintVisitor().visit(funDef);// Print each FunDef
+    }
+
 
     // testing with GenEq
       System.out.println("Typing");
