@@ -1,5 +1,4 @@
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.List;
 
 
 /* 8=============================================================================8
@@ -28,11 +27,11 @@ Y| INT
 Y| IDENT
 | LABEL
 | NEG IDENT
-| FNEG IDENT
-| FADD IDENT IDENT
-| FSUB IDENT IDENT
-| FMUL IDENT IDENT
-| FDIV IDENT IDENT
+X FNEG IDENT
+X FADD IDENT IDENT
+X FSUB IDENT IDENT
+X FMUL IDENT IDENT
+X FDIV IDENT IDENT
 | NEW ident_or_imm
 Y| ADD IDENT ident_or_imm
 Y| SUB IDENT ident_or_imm
@@ -58,7 +57,7 @@ formal_args:
 
 fundefs:
 | LET UNDERSC EQUAL asmt
-| LET LABEL EQUAL FLOAT fundefs
+X LET LABEL EQUAL FLOAT fundefs
 Y| LET LABEL formal_args EQUAL asmt fundefs
 
 toplevel:
@@ -72,7 +71,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
 
     //NOP
     @Override
-    public ASML visit(Unit e) {
+    public NOP visit(Unit e) {
         
         return new NOP();
     }
@@ -80,7 +79,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
 
     //INT
     @Override
-    public ASML visit(Int e) {
+    public INT visit(Int e) {
         // Integer literal
         return new INT(e.i);
     }
@@ -92,35 +91,40 @@ public class ASMLConversion implements ObjVisitor<ASML> {
         return new IDENT(e.id.id);
     }
 
-    //LET IDENT EQUAL exp IN asmt
+   //LET IDENT EQUAL exp IN asmt
     @Override
-    public ASML visit(Let e) {
+    public asmt visit(Let e) {
         // let x = e1 in e2
-        ASML e1 = e.e1.accept(this);
-        ASML e2 = e.e2.accept(this);
-        if ((e1 instanceof exp) && (e2 instanceof asmt)) {
+        exp e1 = (exp) e.e1.accept(this);
+        asmt e2 = (asmt) e.e2.accept(this);
             return new asmt(
             new LET(), 
             new IDENT(e.id.id), 
             new EQUAL(),
-            (exp)e1,
+            e1,
             new IN(),
-            (asmt)e2
-        );
-        }
-        return null;
-        
+            e2
+            );
+
     }
 
     //ADD IDENT ident_or_imm
     @Override
-    public ASML visit(Add e) {
+    public exp visit(Add e) {
         try{
-        if (e.e1.accept(this) instanceof IDENT && e.e2.accept(this) instanceof IDENT) {
-            return new exp(new ADD(), (IDENT) e.e1.accept(this), new ident_or_imm((IDENT) e.e2.accept(this)));
-        }
-        else if (e.e1.accept(this) instanceof IDENT && e.e2.accept(this) instanceof INT) {
-            return new exp(new ADD(), (IDENT) e.e1.accept(this), new ident_or_imm((INT) e.e2.accept(this)));
+        if (e.e1.accept(this) instanceof IDENT id1){
+            
+            switch (e.e2.accept(this)) {
+                case IDENT id2 -> {
+                    return new exp(new ADD(), id1, new ident_or_imm(id2));
+                }
+                case INT i -> {    
+                    return new exp(new ADD(), id1, new ident_or_imm(i));
+                }
+                default -> {
+                    throw new IllegalArgumentException();
+                }
+            }
         }
         } catch (Exception ex) {
             System.out.println("Error in ASMLConversion.java method visit(Add e)");
@@ -130,23 +134,31 @@ public class ASMLConversion implements ObjVisitor<ASML> {
 
     //SUB IDENT ident_or_imm
     @Override
-    public ASML visit(Sub e) {
+    public exp visit(Sub e) {
         try{
-        if (e.e1.accept(this) instanceof IDENT && e.e2.accept(this) instanceof IDENT) {
-            return new exp(new SUB(), (IDENT) e.e1.accept(this), new ident_or_imm((IDENT) e.e2.accept(this)));
-        }
-        else if (e.e1.accept(this) instanceof IDENT && e.e2.accept(this) instanceof INT) {
-            return new exp(new SUB(), (IDENT) e.e1.accept(this), new ident_or_imm((INT) e.e2.accept(this)));
-        }
-        } catch (Exception ex) {
-            System.out.println("Error in ASMLConversion.java method visit(Sub e)");
-        }
-        return null; //shouldn't append
+            if (e.e1.accept(this) instanceof IDENT id1){
+                
+                switch (e.e2.accept(this)) {
+                    case IDENT id2 -> {
+                        return new exp(new SUB(), id1, new ident_or_imm(id2));
+                    }
+                    case INT i -> {    
+                        return new exp(new SUB(), id1, new ident_or_imm(i));
+                    }
+                    default -> {
+                        throw new IllegalArgumentException();
+                    }
+                }
+            }
+            } catch (Exception ex) {
+                System.out.println("Error in ASMLConversion.java method visit(Add e)");
+            }
+            return null; //shouldn't append
     }
 
     // ** Not defined in the syntax because it's converted to INT **
     @Override
-    public ASML visit(Bool e) {
+    public INT visit(Bool e) {
         if (e instanceof Bool) {
             boolean b = e.b;
             if (b) {
@@ -160,35 +172,34 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     }
 
     @Override
-    public ASML visit(Neg e) {
-        if (e.accept(this) instanceof IDENT) {
-            return new exp(new NEG(), (IDENT)e.accept(this));
+    public exp visit(Neg e) {
+        if (e.e.accept(this) instanceof IDENT id) {
+            return new exp(new NEG(), id);
         }
         return null; //shouldn't append
     }
 
     @Override
     public ASML visit(FNeg e) {
-        if (e.accept(this) instanceof IDENT) {
-            return new exp(new FNEG(), (IDENT)e.accept(this));
+        if (e.accept(this) instanceof IDENT id) {
+            return new exp(new FNEG(), id);
         }
         return null; //shouldn't append
     }
 
     @Override
     public ASML visit(FAdd e) {
-        if (e.e1.accept(this) instanceof IDENT && e.e2.accept(this) instanceof IDENT) {
-            return new exp(new FADD(), (IDENT)e.e1.accept(this), (IDENT)e.e2.accept(this));
+        if (e.e1.accept(this) instanceof IDENT id1 && e.e2.accept(this) instanceof IDENT id2) {
+            return new exp(new FADD(), id1, id2);
         }
         return null; //shouldn't append
     }
 
     @Override
     public ASML visit(FSub e) {
-    /*     if (e.e1.accept(this) instanceof IDENT && e.e2.accept(this) instanceof IDENT) {
-            return new exp(new FSUB(), (IDENT) e.e1.acccept(this), (IDENT) e.e2.accept(this));
+        if (e.e1.accept(this) instanceof IDENT id1 && e.e2.accept(this) instanceof IDENT id2) {
+            return new exp(new FSUB(), id1, id2);
         }
-    */ // The expression up there was not compiling (we had an error for no reason because all other F... are compiling, it has been removed because we don't do Float anyway)        
         return null; //shouldn't append
     }
 
@@ -210,6 +221,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
 
     @Override
     public ASML visit(LE e) {
+
         if (e.accept(this) instanceof LEE) {
             return new LEE();
         }
@@ -234,14 +246,10 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     // -- All other methods can be empty stubs, since we are not doing them in ARMGenerator -
 
     //CALL LABEL formal_args
-    //NOT DONE - CALLCL0 IDENT formal_args
+    //CALLCL0 IDENT formal_args
     @Override
-    public ASML visit(App e) {
-        //Validate the function being called
-        if (!(e.e.accept(this) instanceof LABEL)) {
-            throw new RuntimeException("Unsupported function call type: " + e.e + " in ASMLConversion.java method visit(App e)");
-        }
-        LABEL func = (LABEL) e.e.accept(this);
+    public exp visit(App e) {
+
         //Build formal_args from the argument list (e.es)
         formal_args argsNode = null;
         for (int i = e.es.size() - 1; i >= 0; i--) {
@@ -255,10 +263,21 @@ public class ASMLConversion implements ObjVisitor<ASML> {
             argsNode = new formal_args((IDENT) processedArg, argsNode);
         }
 
-        //Generate and return the ASML representation
-        return new exp(new CALL(), func, argsNode);
+        //Validate the function being called
+        switch(e.e.accept(this)){
+            case LABEL func -> {
+                return new exp( new CALL(), func, argsNode);
+            }
+            case IDENT closure ->{
+                return new exp( new CALLCLO(), closure, argsNode);
+            }
+            default -> {
+                return null;
+            }
+        }
     }
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     //LET UNDERSCORE EQUALS asmt
     //LET LABEL format_args EQUALS asmt fundefs
     @Override
@@ -302,8 +321,43 @@ public class ASMLConversion implements ObjVisitor<ASML> {
 
 
     @Override
-    public ASML visit(If e) {
-        return null;
+    public exp visit(If e) {
+
+        IDENT cond1 ;
+        ident_or_imm cond2;
+
+        switch (e.e1) {
+            case LE co -> {
+                cond1 = (IDENT) co.e1.accept(this);
+                switch(co.e1.accept(this)){
+                    case IDENT id -> cond2 = new ident_or_imm(id);
+                    case INT i -> cond2 = new ident_or_imm(i);
+                    default -> throw new AssertionError();
+                }
+                return new exp(new IF(), cond1, (LEE) co.accept(this), cond2, new THEN(), (asmt) e.e2.accept(this), new ELSE(), (asmt) e.e2.accept(this));
+            }
+            case Eq co -> {
+                cond1 = (IDENT) co.e1.accept(this);
+                switch(co.e1.accept(this)){
+                    case IDENT id -> cond2 = new ident_or_imm(id);
+                    case INT i -> cond2 = new ident_or_imm(i);
+                    default -> throw new AssertionError();
+                }
+                return new exp(new IF(), cond1, (EQUAL) co.accept(this), cond2, new THEN(), (asmt) e.e2.accept(this), new ELSE(), (asmt) e.e2.accept(this));
+            }
+            case Neg coTemp -> {
+                if ( coTemp.e instanceof LE co){
+                    cond1 = (IDENT) co.e1.accept(this);
+                    switch(co.e1.accept(this)){
+                        case IDENT id -> cond2 = new ident_or_imm(id);
+                        case INT i -> cond2 = new ident_or_imm(i);
+                        default -> throw new AssertionError();
+                    }
+                    return new exp(new IF(), cond1, (GE) co.accept(this), cond2, new THEN(), (asmt) e.e2.accept(this), new ELSE(), (asmt) e.e2.accept(this));                  
+                }else throw new AssertionError();
+            }
+            default -> throw new AssertionError();
+        }
     }
 
     @Override
