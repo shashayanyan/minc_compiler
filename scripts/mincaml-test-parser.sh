@@ -12,10 +12,14 @@ MINCAMLC=java/mincamlc
 # TODO extends this script to run test in subdirectories
 # 
 
+# Define the path to your Main.java and output class
+
+PARSER_OPTION="-p"
+
 for test_case in tests/syntax/valid/*.ml
 do
     echo "testing parser on: $test_case"
-    if $MINCAMLC "$test_case" 2> /dev/null 1> /dev/null
+    if $MINCAMLC "$test_case" "$PARSER_OPTION" 2> /dev/null 1> /dev/null
     then
         echo "OK"
     else 
@@ -26,7 +30,7 @@ done
 for test_case in tests/syntax/invalid/*.ml
 do
     echo "testing parser on: $test_case"
-    if $MINCAMLC "$test_case" 2> /dev/null 1> /dev/null
+    if $MINCAMLC "$test_case" "$PARSER_OPTION" 2> /dev/null 1> /dev/null
     then
         echo "OK"
     else 
