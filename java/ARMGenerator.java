@@ -10,6 +10,8 @@ public class ARMGenerator {
     private final RegAllocator regAllocator;
     FileWriter writer;
     String mainLabel = generateLabel("main");
+    //get the definition of mincaml functions
+    String minCamlFunctions = MinCamlFunction.getFUNCDEF();
 
     public ARMGenerator(RegAllocator allocator) {
         this.regAllocator = allocator;
@@ -28,13 +30,13 @@ public class ARMGenerator {
             System.out.println("writing in file");
             writer = new FileWriter("generatedARM.txt");
             
-
+            
             // Initialize heap pointer
             initializeHeap();
             // Else branch
             writer.write("B " + mainLabel + " ; branch to the \"main\" label (unconditionally)\n");
             
-
+            writer.write(minCamlFunctions);
             // Traverse the ASML program and emit ARM code
             processFunctionDefinition((fundefs)program.childrens[0]);
 
@@ -209,7 +211,7 @@ public class ARMGenerator {
     /**
      * Handles binary operations (e.g., ADD, SUB).
      * 
-     * @param operation The ARM operation ("ADD", "SUB").
+     * @param operation The ARM operation ("ADD", "SUB", "MUL", "SDIV").
      * @param expression The binary operation node.
      */
     private void handleBinaryOperation(String operation, exp expression) throws IOException{
@@ -364,7 +366,7 @@ public class ARMGenerator {
         // Load arguments into r0-r3
         /* 
         * /!\ may not be necessary dependending on how the function arguments are processed in the body
-        * need to be checked durin test
+        * need to be checked during test
         */
         formal_args arglist = args;
         int i = 0;
@@ -394,15 +396,6 @@ public class ARMGenerator {
         regAllocator.restoreCallerSavedRegisters(writer);
     }
 
-    /**
-     * Generates a unique label for branching.
-     * 
-     * @param prefix The label prefix.
-     * @return A unique label string.
-     */
-    private String generateLabel(String prefix) {
-        return prefix + "_" + System.nanoTime();
-    }
 
 
     private void handleClosureCall(exp closureCall) {
@@ -422,5 +415,15 @@ public class ARMGenerator {
 
         // Call the function
         System.out.println("BLX r4"); // Branch to the function pointer
+    }
+
+    /**
+     * Generates a unique label for branching.
+     * 
+     * @param prefix The label prefix.
+     * @return A unique label string.
+     */
+    private String generateLabel(String prefix) {
+        return prefix + "_" + System.nanoTime();
     }
 }

@@ -1,6 +1,4 @@
 public abstract class ASML{
-
-
 }
 
 abstract class ASMLrule extends ASML{
