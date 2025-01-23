@@ -1,5 +1,6 @@
 import java_cup.runtime.*;
 import java.io.*;
+import java.security.KeyPairGenerator;
 import java.util.*;
 
 public class Main {
@@ -20,6 +21,16 @@ public class Main {
       ObjVisitor<Integer> v = new HeightVisitor();
       height = expression.accept(v);
       System.out.println("using HeightVisitor: " + height);
+
+      
+
+      System.out.println("------ K-Normalization ----");
+      
+      KNormalizeVisitor knormalizeVisitor = new KNormalizeVisitor();
+      Exp KnormedExp = expression.accept(new KNormalizeVisitor());
+      PrintVisitor printer = new PrintVisitor();
+      KnormedExp.accept(printer);
+      System.out.println();
 
     // testing with GenEq
       System.out.println("Typing");

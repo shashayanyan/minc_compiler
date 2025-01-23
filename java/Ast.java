@@ -2,7 +2,6 @@ import java.util.*;
 
 abstract class Exp {
     abstract void accept(Visitor v);
-
     abstract <E> E accept(ObjVisitor<E> v);
 }
 
@@ -425,6 +424,64 @@ class Put extends Exp {
     }
 }
 
+class MakeCls extends Exp {
+    final Id entry;
+    final List<Id> actualFvs;
+
+    MakeCls(Id entry, List<Id> actualFvs) {
+        this.entry = entry;
+        this.actualFvs = actualFvs;
+        System.out.println("MakeCls triggered");
+    }
+
+    <E> E accept(ObjVisitor<E> v) {
+        return v.visit(this);
+    }
+
+    @Override
+    void accept(Visitor v) {
+        v.visit(this);
+    }
+}
+
+class AppDir extends Exp {
+    final Id entry;
+    final List<Exp> args;
+
+    AppDir(Id entry, List<Exp> args) {
+        this.entry = entry;
+        this.args = args;
+    }
+
+    <E> E accept(ObjVisitor<E> v) {
+        return v.visit(this);
+    }
+
+    @Override
+    void accept(Visitor v) {
+        v.visit(this);
+    }
+}
+
+class AppCls extends Exp {
+    final Exp func;
+    final List<Exp> args;
+
+    AppCls(Exp func, List<Exp> args) {
+        this.func = func;
+        this.args = args;
+    }
+
+    <E> E accept(ObjVisitor<E> v) {
+        return v.visit(this);
+    }
+
+    @Override
+    void accept(Visitor v) {
+        v.visit(this);
+    }
+}
+
 class FunDef {
     final Id id;
     final Type type;
@@ -437,6 +494,11 @@ class FunDef {
         this.args = args;
         this.e = e;
     }
+
+    
+    String print(FunDef f){
+        return "FunDef: " + f.id + " " + f.type + " " + f.args + " " + f.e;
+    }
  
 }
- 
+

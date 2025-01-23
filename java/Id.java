@@ -1,3 +1,5 @@
+import java.util.Objects;
+
 class Id {
     String id;
     Id(String id) {
@@ -12,5 +14,19 @@ class Id {
         x++;
         return new Id("?v" + x);
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Id other = (Id) o; 
+        return Objects.equals(this.id, other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
 
 }
