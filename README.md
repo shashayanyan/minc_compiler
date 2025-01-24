@@ -25,13 +25,17 @@ Closures are supported but only up to the ASML representation. The type checker 
 1. To compile the project, navigate to the `/java` directory and run:
    ```bash
    make
-2. Run the executable with:
+2. Run the executable to see usage details with:
    ```bash
    ./mincamlc
-3. Execute the `help` command to see all possible options.
+3. Execute with the `-h` option to see all possible functionalities.
 
-## Commands
+## Test scripts
+1. To use the test script, navigate to the `/scripts` directory and run:
+   ```bash
+   ./mincaml-tests.sh
+2. Tests in valid directories will show 'OK' on execution, as they terminate normally.
+3. Tests in invalid directories will show 'KO' on execution, as an error occurs.
 
-- `help` - Displays a list of all commands.
-- `quit` - Exits the program.
-- `run` - Runs the program.
+## Test scenarios
+1. To view the tests for each part, view the `/tests` directory.
