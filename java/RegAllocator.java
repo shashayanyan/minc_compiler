@@ -32,6 +32,11 @@ public class RegAllocator {
         }
     }
 
+    // to be used at function calls since we move push stuff on it and pop after terminations
+    public void shiftCurrenStackOffset(int offset){
+        currentStackOffset += offset;
+    }
+
     /**
      * Allocates registers for function arguments.
      * 
