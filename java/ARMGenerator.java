@@ -36,7 +36,16 @@ public class ARMGenerator {
             // Else branch
             writer.write("B " + mainLabel + " ; branch to the \"main\" label (unconditionally)\n");
             
+            /* 
+             *      / \
+             *     / | \
+             *    /__°__\
+             * 
+             * As we currently have no ay of determining wheter or not a native minCaml function will be used 
+             * we paste at the beginning of each Assembly output all the definitions as given by the teachers
+             */
             writer.write(minCamlFunctions);
+
             // Traverse the ASML program and emit ARM code
             processFunctionDefinition((fundefs)program.childrens[0]);
 

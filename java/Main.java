@@ -71,42 +71,8 @@ public class Main {
         } 
         if (option.equals(ASML)) 
         {
-            try {
-                //Parser
-                Parser parser = new Parser(new Lexer(new FileReader(path)));
-                Exp expression = (Exp) parser.parse().value;
-                expression.accept(new PrintVisitor());
-                //K-normalization
-                KNormalizeVisitor knormalizeVisitor = new KNormalizeVisitor();
-                Exp KnormedExp = expression.accept(new KNormalizeVisitor());
-                //Alpha-conversion
-                Exp alphaConvertedExpression = KnormedExp.accept(new AlphaConversionVisitor());
-                //Reduction of nested let expressions
-                Exp reducedExpression = alphaConvertedExpression.accept(new ReductionNestedLet());
-                //Closure conversion
-                ClosureConversion closureConverter = new ClosureConversion();
-                Exp closureConvertedExpression = reducedExpression.accept(closureConverter);
-                List<FunDef> globalTopLevelFunctions = new ArrayList<>();
-                // Process the top-level functions without printing
-                for (FunDef funDef : closureConverter.toplevel) {
-                    // Add each FunDef to the global list for further processing
-                    globalTopLevelFunctions.add(funDef);
-                }
-                //ASML code generation
-                //to be continued
-                /*
-                 * 
-                        ASML Tree = expression.accept(new ASMLConversion()); 
-                        if (Tree instanceof Let) {
-                            Tree = exp(new LET(), new UNDERSC(), new EQUAL(), Tree);
-                        }
-
-                 */
-                System.exit(0);
-                } catch (Exception e) {
-                System.err.println("Error on translating file: " + path + "");
-                System.exit(1);
-            }
+            // Print the translated ASML program
+            System.out.println(translateToASML(path));
 
         }
         if (option.equals(OPT)) 
@@ -115,7 +81,12 @@ public class Main {
         }
         if (option.equals(OUTPUT)) 
         {
-            throw new NotYetImplementedException("Output not yet implemented");
+            //instanciate the allocator and the generator
+            RegAllocator reg = new RegAllocator();
+            ARMGenerator gen = new ARMGenerator(reg);
+            //generate the code
+            gen.generateARMCode(translateToASML(path));
+            System.out.println("the assembly code is in generatedARM.txt");
         }
         else 
         {
@@ -123,6 +94,64 @@ public class Main {
             System.exit(1);
         }
     }
+
+
+    private static topLevel translateToASML(String path){
+
+
+        try {
+        //Parser
+        Parser parser = new Parser(new Lexer(new FileReader(path)));
+        Exp expression = (Exp) parser.parse().value;
+        expression.accept(new PrintVisitor());
+        //K-normalization
+        KNormalizeVisitor knormalizeVisitor = new KNormalizeVisitor();
+        Exp KnormedExp = expression.accept(new KNormalizeVisitor());
+        //Alpha-conversion
+        Exp alphaConvertedExpression = KnormedExp.accept(new AlphaConversionVisitor());
+        //Reduction of nested let expressions
+        Exp reducedExpression = alphaConvertedExpression.accept(new ReductionNestedLet());
+        //Closure conversion
+        ClosureConversion closureConverter = new ClosureConversion();
+        Exp closureConvertedExpression = reducedExpression.accept(closureConverter);
+        List<FunDef> globalTopLevelFunctions = new ArrayList<>();
+        // Process the top-level functions without printing
+        for (FunDef funDef : closureConverter.toplevel) {
+            // Add each FunDef to the global list for further processing
+            globalTopLevelFunctions.add(funDef);
+        }
+        
+        ASMLConversion visitor = new ASMLConversion();
+
+
+        // ASML conversion of main
+        asmt mainBody; 
+        switch (closureConvertedExpression.accept(visitor)) {
+            case asmt m -> mainBody=m;
+            case exp m -> mainBody= new asmt(m);
+            default -> throw new AssertionError("the main function is of unsuported type");
+        }
+        fundefs main = new fundefs(new LET(), new UNDERSC(), new EQUAL(), mainBody);
+
+        fundefs prev = main;
+        for(FunDef f : globalTopLevelFunctions){
+            asmt funcBod;
+            switch (f.e.accept(visitor)) {
+                case asmt b -> funcBod = b;
+                case exp b -> funcBod = new asmt(b);
+                default -> throw new AssertionError("one function is of unsuported type");
+            }
+            prev = new fundefs(new LET(), new LABEL(f.id.id), visitor.getFormalArgs(f.args), new EQUAL(), funcBod, prev);
+        }
+
+        return new topLevel(prev);
+
+        } catch (Exception e) {
+        System.err.println("Error on translating file: " + path + "\n"+e.getMessage());
+        e.printStackTrace();
+        System.exit(1);
+        }
+        return null;
+    }
+
 }
-
-
