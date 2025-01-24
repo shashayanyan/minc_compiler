@@ -1,5 +1,8 @@
 import java.io.*;
 import java.util.*;
+import java.io.File; 
+import java.io.IOException; 
+
 
 public class Main {
     // Command line options
@@ -72,7 +75,23 @@ public class Main {
         if (option.equals(ASML)) 
         {
             // Print the translated ASML program
-            System.out.println(translateToASML(path));
+            File file = new File("asml_output.aslm");
+                try {
+                  
+                  if (file.createNewFile()) {
+                    System.out.println("File created: " + file.getName());
+                  } else {
+                    System.out.println("File already exists.");
+                  }
+                } catch (IOException e) {
+                  System.out.println("An error occurred.");
+                  e.printStackTrace();
+                }
+            
+            //print asml into a file
+            FileWriter writer = new FileWriter(file);
+            writer.write(translateToASML(path).toString());
+            System.out.println("ASML printd to asml_output.asml");
 
         }
         if (option.equals(OPT)) 

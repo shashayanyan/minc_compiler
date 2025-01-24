@@ -1,3 +1,4 @@
+import java.io.File;  
 import java.io.FileWriter;
 import java.io.IOException;
 
@@ -26,10 +27,24 @@ public class ARMGenerator {
     public void generateARMCode(topLevel program) {
 
         try {
-
-            System.out.println("writing in file");
-            writer = new FileWriter("generatedARM.txt");
             
+            File file = new File("generatedARM.txt");
+                try {
+                  
+                  if (file.createNewFile()) {
+                    System.out.println("File created: " + file.getName());
+                  } else {
+                    System.out.println("File already exists.");
+                  }
+                } catch (IOException e) {
+                  System.out.println("An error occurred.");
+                  e.printStackTrace();
+                }
+            
+
+            
+            writer = new FileWriter(file);
+            System.out.println("wrote in generatedARM.txt");
             
             // Initialize heap pointer
             initializeHeap();
