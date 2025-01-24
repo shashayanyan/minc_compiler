@@ -149,7 +149,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
             }
         }
         } catch (Exception ex) {
-            System.out.println("Error in ASMLConversion.java method visit(Add e)");
+            System.err.println("Error in ASMLConversion.java method visit(Add e)");
         }
         return null; //shouldn't append
     }
@@ -173,7 +173,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
                 }
             }
             } catch (Exception ex) {
-                System.out.println("Error in ASMLConversion.java method visit(Add e)");
+                System.err.println("Error in ASMLConversion.java method visit(Add e)");
             }
             return null; //shouldn't append
     }
@@ -189,7 +189,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
                 return new INT(0);
             }
         }
-        System.out.println("Error in ASMLConversion.java method visit(Bool e)");
+        System.err.println("Error in ASMLConversion.java method visit(Bool e)");
         return null;
     }
 
@@ -253,7 +253,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     // ** Unchanged because not done in our compiler
     @Override
     public ASML visit(Float e) {
-        System.out.println("Not expected in ASMLConversion.java method visit(Float e) used");
+        System.err.println("Not expected in ASMLConversion.java method visit(Float e) used");
         return null;
     }
 

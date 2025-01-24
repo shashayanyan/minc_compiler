@@ -40,7 +40,7 @@ public class Main {
         }
         if (option.equals(VERSION)) 
         {
-            System.out.println("mincamlc version ");
+            System.out.println("mincamlc version 1.0");
             System.exit(0);
         }
         if (option.equals(PARSE)) 
@@ -79,19 +79,21 @@ public class Main {
                 try {
                   
                   if (file.createNewFile()) {
-                    System.out.println("File created: " + file.getName());
+                    System.err.println("File created: " + file.getName());
                   } else {
-                    System.out.println("File already exists.");
+                    System.err.println("File already exists.");
                   }
                 } catch (IOException e) {
-                  System.out.println("An error occurred.");
+                  System.err.println("An error occurred.");
                   e.printStackTrace();
+                  System.exit(1);
                 }
             
             //print asml into a file
             FileWriter writer = new FileWriter(file);
             writer.write(translateToASML(path).toString());
-            System.out.println("ASML printd to asml_output.asml");
+            //System.out.println("ASML printd to asml_output.asml");
+            System.exit(0);
 
         }
         if (option.equals(OPT)) 
@@ -105,7 +107,8 @@ public class Main {
             ARMGenerator gen = new ARMGenerator(reg);
             //generate the code
             gen.generateARMCode(translateToASML(path));
-            System.out.println("the assembly code is in generatedARM.txt");
+            System.err.println("the assembly code is in generatedARM.txt");
+            System.exit(0);
         }
         else 
         {
@@ -122,7 +125,7 @@ public class Main {
         //Parser
         Parser parser = new Parser(new Lexer(new FileReader(path)));
         Exp expression = (Exp) parser.parse().value;
-        expression.accept(new PrintVisitor());
+        //expression.accept(new PrintVisitor());
         //K-normalization
         KNormalizeVisitor knormalizeVisitor = new KNormalizeVisitor();
         Exp KnormedExp = expression.accept(new KNormalizeVisitor());
@@ -166,9 +169,9 @@ public class Main {
         return new topLevel(prev);
 
         } catch (Exception e) {
-        System.err.println("Error on translating file: " + path + "\n"+e.getMessage());
-        e.printStackTrace();
-        System.exit(1);
+            System.err.println("Error on translating file: " + path + "\n"+e.getMessage());
+            e.printStackTrace();
+            System.exit(1);
         }
         return null;
     }

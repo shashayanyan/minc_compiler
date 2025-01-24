@@ -15,15 +15,15 @@ MINCAMLC=java/mincamlc
 # Define the path to your Main.java and output class
 
 PARSER_OPTION="-p"
-
+echo "--------------- Testing the parser ---------------"
 for test_case in tests/syntax/valid/*.ml
 do
     echo "testing parser on: $test_case"
     if $MINCAMLC "$test_case" "$PARSER_OPTION" 2> /dev/null 1> /dev/null
     then
-        echo "OK"
+        echo "OK - Test Passed"
     else 
-        echo "KO"
+        echo "%%% KO - Test Failed %%%"
     fi
 done
 
@@ -32,13 +32,13 @@ do
     echo "testing parser on: $test_case"
     if $MINCAMLC "$test_case" "$PARSER_OPTION" 2> /dev/null 1> /dev/null
     then
-        echo "OK"
+        echo  "%%% KO - Test Failed %%%"
     else 
-        echo "KO"
+        echo "OK - Test Passed"
     fi
 done
 
-
+echo "--------------- Testing the typechecker ---------------"
 # extended test cases for the typechecker
 PARSER_OPTION="-t"
 
@@ -47,9 +47,9 @@ do
     echo "testing typechecker on: $test_case"
     if $MINCAMLC "$test_case" "$PARSER_OPTION" 2> /dev/null 1> /dev/null
     then 
-        echo "OK"
+        echo "OK - Test Passed"
     else
-        echo "KO"
+        echo "%%% KO - Test Failed %%%"
     fi
 done
 
@@ -58,9 +58,9 @@ do
     echo "testing typechecker on: $test_case"
     if $MINCAMLC "$test_case" "$PARSER_OPTION" 2> /dev/null 1> /dev/null
     then 
-        echo "OK"
+        echo "%%% KO - Test Failed %%%"
     else
-        echo "KO"
+        echo "OK - Test Passed"
     fi
 done
 

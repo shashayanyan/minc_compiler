@@ -125,18 +125,18 @@ class AlphaConversionVisitor implements ObjVisitor<Exp> {
     public Exp visit(LetRec e) {
         // Generate fresh name for the function and its arguments
         String funcName = e.fd.id.id;
-        System.out.println("--- NEW LETREC FUNC NAME" + funcName);
+        //System.err.println("--- NEW LETREC FUNC NAME" + funcName);
         String newArgName;   
 
         for (int i = 0; i < e.fd.args.size(); i++) {
             Id arg = e.fd.args.get(i);
-            System.out.println("----- NEW LET REC ARG NAME" + arg.id);
+            System.err.println("----- NEW LET REC ARG NAME" + arg.id);
             if (mapping.containsKey(arg.id)) {
-                System.out.println("----- NEW LET REC ARG NAME" + arg.id + " already exists");
+                System.err.println("----- NEW LET REC ARG NAME" + arg.id + " already exists");
                 newArgName = freshName(arg.id);
             } else {
                 newArgName = arg.id;
-                System.out.println("----- NEW LET REC NAME" + newArgName);
+                System.err.println("----- NEW LET REC NAME" + newArgName);
             }
             mapping.put(arg.id, newArgName);
             e.fd.args.set(i, new Id(newArgName));
@@ -180,7 +180,7 @@ class AlphaConversionVisitor implements ObjVisitor<Exp> {
         // Generate fresh names for tuple variables
         for (int i = 0; i < e.ids.size(); i++) {
             String newName = freshName(e.ids.get(i).id);
-            System.out.println("--- NEW LETTUPLE NAME" + newName);
+            System.err.println("--- NEW LETTUPLE NAME" + newName);
             mapping.put(e.ids.get(i).id, newName);
             e.ids.set(i, new Id(newName));
         }

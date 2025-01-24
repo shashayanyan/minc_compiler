@@ -3,7 +3,7 @@ public class ASMLtest1 {
     public static void main(String[] args) {
         // Example 1: Generate the ASML program for "_f" and "_"
         
-       System.out.println("running...)");
+       System.err.println("running...)");
 
         // Function body of "_f": let z = add x y in let t = 2 in sub t z
         asmt body_f = 
@@ -57,7 +57,7 @@ public class ASMLtest1 {
         ARMGenerator gen = new ARMGenerator(reg);
         // Print the translated ASML program
         gen.generateARMCode(program);
-        System.out.println(program.toString());
+        System.err.println(program.toString());
 
     }
 }

@@ -244,6 +244,18 @@ public class KNormalizeVisitor implements ObjVisitor<Exp> {
         return app;
     }
 
+    /*@Override
+    Another version of visit(App e), where we use recursion, this need a Let ( ... ) but we didn't manage to do it
+    public Exp visit(App e) {
+        List<Exp> args = new ArrayList<>();
+        for (Exp arg : e.es) {
+            args.add(arg.accept(this));
+        }
+        return new App(e.e.accept(this), args);
+    }
+    
+    */ 
+
     @Override
     public Exp visit(Tuple e) {
         List<Exp> knfElements = new ArrayList<>();

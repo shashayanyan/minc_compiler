@@ -37,7 +37,7 @@ public class ClosureConversion implements ObjVisitor<Exp> {
                 // Return a new HashSet with just v.id
                 Set<Id> result = new HashSet<>();
                 result.add(v.id);
-                System.out.println("freeVars(Var "+v.id+ ", "+params+") => " + result);
+                System.err.println("freeVars(Var "+v.id+ ", "+params+") => " + result);
                 return result;
             } else {
                 return new HashSet<>();
@@ -76,7 +76,7 @@ public class ClosureConversion implements ObjVisitor<Exp> {
     
             // Combine them
             fvFuncBody.addAll(fvOuterBody);
-            System.out.println("freeVars(LetRec) => " + fvFuncBody);
+            System.err.println("freeVars(LetRec) => " + fvFuncBody);
             return fvFuncBody;
         } 
         else if (e instanceof App) {
@@ -204,7 +204,7 @@ public class ClosureConversion implements ObjVisitor<Exp> {
         Exp convertedFuncBody = funcBody.accept(this);
         FunDef func = new FunDef(funcName, new TFun(), params, convertedFuncBody);
         toplevel.add(new FunDef(funcName, new TFun(), params, convertedFuncBody));
-        System.out.println("177 added to toplevel: " + func.print(func));
+        System.err.println("177 added to toplevel: " + func.print(func));
         // 3) Check free vars
         Set<Id> fvs = freeVars(convertedFuncBody, params);
         boolean needsClosure = !fvs.isEmpty() || isCapturedAsValue(funcName, e.e);
@@ -219,9 +219,9 @@ public class ClosureConversion implements ObjVisitor<Exp> {
                     new TFun(),
                     exParams,
                     rewriteFuncBody(convertedFuncBody, params, fvs));
-            System.out.println("DEBUG extendedParams -> " + exParams);
+            System.err.println("DEBUG extendedParams -> " + exParams);
             toplevel.add(topLevelFunc);
-            System.out.println("193 Added to toplevel: " + topLevelFunc.print(topLevelFunc));
+            System.err.println("193 Added to toplevel: " + topLevelFunc.print(topLevelFunc));
 
             Exp convertedOuterBody = e.e.accept(this);
             return new Let(
@@ -233,7 +233,7 @@ public class ClosureConversion implements ObjVisitor<Exp> {
             Id funcLabel = genLabel(funcName.id);
             FunDef topLevelFunc = new FunDef(funcLabel, new TFun(), params, convertedFuncBody);
             toplevel.add(topLevelFunc);
-            System.out.println("207 Added to toplevel: " + topLevelFunc.print(topLevelFunc));
+            System.err.println("207 Added to toplevel: " + topLevelFunc.print(topLevelFunc));
 
             Exp convertedOuterBody = e.e.accept(this);
             return convertedOuterBody;

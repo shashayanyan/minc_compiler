@@ -8,12 +8,12 @@ class EquationGeneratorVisitor implements ObjVisitor<Type> {
     }
 
     public void printEquations(){
-        System.out.println("------Equations-------");
-        System.out.print("{");
+        System.err.println("------Equations-------");
+        System.err.print("{");
         for (Equation eq : equations){
-            System.out.print(eq + ", ");
+            System.err.print(eq + ", ");
         }
-        System.out.println("}");
+        System.err.println("}");
     }
 
     public Env getEnv(){

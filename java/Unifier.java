@@ -3,12 +3,12 @@ class Unifier{
     private final HashMap<TVar, Type> substitutions = new HashMap<>();
 
     public void printResults(Map<TVar, Type> solution){
-        System.out.println("-------Resolution-------");
-        System.out.print("{");
+        System.err.println("-------Resolution-------");
+        System.err.print("{");
         for (Map.Entry<TVar, Type> entry : solution.entrySet()){
-            System.out.print("(" + entry.getKey() + " : " + entry.getValue() + "), ");
+            System.err.print("(" + entry.getKey() + " : " + entry.getValue() + "), ");
         }
-        System.out.println("}");
+        System.err.println("}");
     }
 
     HashMap<TVar, Type> resolution(List<Equation> eqs){

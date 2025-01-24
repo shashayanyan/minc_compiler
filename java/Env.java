@@ -21,12 +21,12 @@ class Env {
     }
 
     public void printEnv(){
-        System.out.println("-------Environment-------");
-        System.out.print("{");
+        System.err.println("-------Environment-------");
+        System.err.print("{");
         for (Map.Entry<String, Type> entry : this.getMap().entrySet() ){
-            System.out.print("(" + entry.getKey() + " : " + entry.getValue() + "), ");
+            System.err.print("(" + entry.getKey() + " : " + entry.getValue() + "), ");
         }
-        System.out.println("}");
+        System.err.println("}");
     }
 
 }

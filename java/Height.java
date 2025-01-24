@@ -2,7 +2,7 @@ import java.util.*;
 
 // This is an "imperative-style" way of computing the height of
 // an AST.
-// Add  System.out.println(Height.computeHeight(result));
+// Add  System.err.println(Height.computeHeight(result));
 // in the main method where result is the AST produced by the parser
 //
 // Pros of this method:

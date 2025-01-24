@@ -32,19 +32,19 @@ public class ARMGenerator {
                 try {
                   
                   if (file.createNewFile()) {
-                    System.out.println("File created: " + file.getName());
+                    System.err.println("File created: " + file.getName());
                   } else {
-                    System.out.println("File already exists.");
+                    System.err.println("File already exists.");
                   }
                 } catch (IOException e) {
-                  System.out.println("An error occurred.");
+                  System.err.println("An error occurred.");
                   e.printStackTrace();
                 }
             
 
             
             writer = new FileWriter(file);
-            System.out.println("wrote in generatedARM.txt");
+            System.err.println("wrote in generatedARM.txt");
             
             // Initialize heap pointer
             initializeHeap();
@@ -66,10 +66,10 @@ public class ARMGenerator {
 
             writer.close();
 
-            System.out.println("Successfully wrote to the file.");
+            System.err.println("Successfully wrote to the file.");
 
           } catch (IOException e) {
-            System.out.println("An error occurred.");
+            System.err.println("An error occurred.");
             e.printStackTrace();
           }
     }
@@ -430,17 +430,17 @@ public class ARMGenerator {
         formal_args args = (formal_args) closureCall.childrens[2]; // The formal arguments
 
         // Load the closure's environment (first word in closure structure)
-        System.out.println("LDR r4, =" + regAllocator.getARMRepresentation(closureIdent.name)); // Address of the closure
-        System.out.println("LDR r5, [r4]");                 // Load the environment pointer
+        System.err.println("LDR r4, =" + regAllocator.getARMRepresentation(closureIdent.name)); // Address of the closure
+        System.err.println("LDR r5, [r4]");                 // Load the environment pointer
 
         // Load the function pointer (second word in closure structure)
-        System.out.println("LDR r6, [r4, #4]");             // Function pointer in closure
+        System.err.println("LDR r6, [r4, #4]");             // Function pointer in closure
 
         // Load arguments into registers r0-r3
         allocateFunctionArguments(args);
 
         // Call the function
-        System.out.println("BLX r4"); // Branch to the function pointer
+        System.err.println("BLX r4"); // Branch to the function pointer
     }
 
     /**

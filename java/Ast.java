@@ -431,7 +431,7 @@ class MakeCls extends Exp {
     MakeCls(Id entry, List<Id> actualFvs) {
         this.entry = entry;
         this.actualFvs = actualFvs;
-        System.out.println("MakeCls triggered");
+        System.err.println("MakeCls triggered");
     }
 
     <E> E accept(ObjVisitor<E> v) {
