@@ -361,6 +361,7 @@ public class ARMGenerator {
 
         // Save caller-saved registers
         regAllocator.saveCallerSavedRegisters(writer);
+        regAllocator.shiftCurrenStackOffset(36); // r4-r11 + lr : 9 words * 4
 
         
         // Load arguments into r0-r3
@@ -394,6 +395,7 @@ public class ARMGenerator {
 
         // Restore caller-saved registers
         regAllocator.restoreCallerSavedRegisters(writer);
+        regAllocator.shiftCurrenStackOffset(-36); // r4-r11 + lr : 9 words * 4
     }
 
 
