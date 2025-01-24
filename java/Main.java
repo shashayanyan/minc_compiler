@@ -147,7 +147,8 @@ public class Main {
         return new topLevel(prev);
 
         } catch (Exception e) {
-        System.err.println("Error on translating file: " + path + "");
+        System.err.println("Error on translating file: " + path + "\n"+e.getMessage());
+        e.printStackTrace();
         System.exit(1);
         }
         return null;

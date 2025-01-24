@@ -67,6 +67,34 @@ toplevel:
 
 
 public class ASMLConversion implements ObjVisitor<ASML> {
+    
+
+    private exp encapsulate_up_to_exp(Exp e){
+        exp e1;
+        switch (e.accept(this)) {
+            case exp bod -> e1=bod;
+            case INT i -> e1 = new exp(i);
+            case IDENT id -> e1 = new exp(id);
+            case asmt a -> {
+                if (a.childrens[0] instanceof exp ex) e1=ex;
+                else throw new AssertionError(a.childrens[0].getClass()+"\n"+ a);
+            }
+            case ASML err -> throw new AssertionError(err.getClass()+"\n"+ err);
+        }
+        return e1;
+    }
+
+    private asmt encapsulate_up_to_asmt(Exp e){
+        asmt e1;
+        switch (e.accept(this)) {
+            case asmt bod -> e1 = bod;
+            case exp bod -> e1 = new asmt(bod);
+            case INT i -> e1 = new asmt(new exp(i));
+            case IDENT id -> e1 = new asmt(new exp(id));
+            case ASML err -> throw new AssertionError(err.getClass()+"\n"+ err);
+        }
+        return e1;
+    }
 
 
     //NOP
@@ -95,17 +123,11 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     @Override
     public asmt visit(Let e) {
         // let x = e1 in e2
-        exp e1 = (exp) e.e1.accept(this);
-        asmt e2 = (asmt) e.e2.accept(this);
-            return new asmt(
-            new LET(), 
-            new IDENT(e.id.id), 
-            new EQUAL(),
-            e1,
-            new IN(),
-            e2
-            );
 
+        exp e1 = encapsulate_up_to_exp(e.e1);
+        asmt e2 = encapsulate_up_to_asmt(e.e2);
+
+            return new asmt(new LET(), new IDENT(e.id.id), new EQUAL(), e1, new IN(), e2);
     }
 
     //ADD IDENT ident_or_imm
@@ -181,9 +203,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
 
     @Override
     public exp visit(FNeg e) {
-        if (e.accept(this) instanceof IDENT id) {
-            return new exp(new FNEG(), id);
-        }
+
         return null; //shouldn't append
     }
 
@@ -222,18 +242,12 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     @Override
     public LEE visit(LE e) {
 
-        if (e.accept(this) instanceof LEE) {
-            return new LEE();
-        }
-        return null; //shouldn't append
+        return new LEE();
     }
 
     @Override
     public EQUAL visit(Eq e) {
-        if (e.accept(this) instanceof EQUAL) {
-            return new EQUAL();
-        }
-        return null; //shouldn't append
+        return new EQUAL();
     }
 
     // ** Unchanged because not done in our compiler
@@ -319,7 +333,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
         return new formal_args(new IDENT(arg.id), fa);
     }
 
-
+    //handle conditional statments
     @Override
     public exp visit(If e) {
 
