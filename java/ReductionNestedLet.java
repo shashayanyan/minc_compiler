@@ -175,15 +175,15 @@ public class ReductionNestedLet implements ObjVisitor<Exp> {
                     let1.id,
                     let1.t,
                     let1.e1,
-                    new Let(e.id, e.t, let1.e2, newE2));
+                    new Let(let1.id, let1.t, let1.e2, newE2));
         }
 
         // Flatten if newE2 is Let
         if (newE2 instanceof Let) {
             Let let2 = (Let) newE2;
             return new Let(
-                    e.id,
-                    e.t,
+                    let2.id,
+                    let2.t,
                     newE1,
                     new Let(let2.id, let2.t, let2.e1, let2.e2));
         }
