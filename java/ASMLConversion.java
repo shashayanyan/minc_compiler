@@ -86,7 +86,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
 
     //IDENT
     @Override
-    public ASML visit(Var e) {
+    public IDENT visit(Var e) {
         
         return new IDENT(e.id.id);
     }
@@ -180,7 +180,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     }
 
     @Override
-    public ASML visit(FNeg e) {
+    public exp visit(FNeg e) {
         if (e.accept(this) instanceof IDENT id) {
             return new exp(new FNEG(), id);
         }
@@ -188,7 +188,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     }
 
     @Override
-    public ASML visit(FAdd e) {
+    public exp visit(FAdd e) {
         if (e.e1.accept(this) instanceof IDENT id1 && e.e2.accept(this) instanceof IDENT id2) {
             return new exp(new FADD(), id1, id2);
         }
@@ -196,7 +196,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     }
 
     @Override
-    public ASML visit(FSub e) {
+    public  exp visit(FSub e) {
         if (e.e1.accept(this) instanceof IDENT id1 && e.e2.accept(this) instanceof IDENT id2) {
             return new exp(new FSUB(), id1, id2);
         }
@@ -204,7 +204,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     }
 
     @Override
-    public ASML visit(FMul e) {
+    public exp visit(FMul e) {
         if (e.e1.accept((this)) instanceof IDENT && e.e2.accept(this) instanceof IDENT) {
             return new exp(new FMUL(), (IDENT)e.e1.accept(this), (IDENT)e.e2.accept(this));
         }
@@ -212,7 +212,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     }
 
     @Override
-    public ASML visit(FDiv e) {
+    public exp visit(FDiv e) {
         if (e.e1.accept((this)) instanceof IDENT && e.e2.accept(this) instanceof IDENT) {
             return new exp(new FDIV(), (IDENT)e.e1.accept(this), (IDENT)e.e2.accept(this));
         }
@@ -220,7 +220,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     }
 
     @Override
-    public ASML visit(LE e) {
+    public LEE visit(LE e) {
 
         if (e.accept(this) instanceof LEE) {
             return new LEE();
@@ -229,7 +229,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     }
 
     @Override
-    public ASML visit(Eq e) {
+    public EQUAL visit(Eq e) {
         if (e.accept(this) instanceof EQUAL) {
             return new EQUAL();
         }
@@ -281,7 +281,7 @@ public class ASMLConversion implements ObjVisitor<ASML> {
     //LET UNDERSCORE EQUALS asmt
     //LET LABEL format_args EQUALS asmt fundefs
     @Override
-    public ASML visit(LetRec e) {
+    public fundefs visit(LetRec e) {
        // Case: LET UNDERSCORE EQUAL asmt
        if (e.fd.id.toString().equals("_")) {
             return new fundefs(new LET(), new UNDERSC(), new EQUAL(), (asmt)e.fd.e.accept(this));
